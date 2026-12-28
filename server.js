@@ -474,7 +474,18 @@ const server = http.createServer(async (req, res) => {
       if (password.length < 6) return sendJson(res, req, 400, { error: 'Password must be at least 6 characters.' });
       if (!deviceId) return sendJson(res, req, 400, { error: 'Missing device fingerprint. Please reload the page.' });
 
-      const lic = db.licenses[code];
+      let lic = db.licenses[code];
+      if (!lic && mongoStateCol) {
+        try {
+          const remote = await mongoStateCol.findOne({ _id: 'main' }, { projection: { licenses: 1 } });
+          if (remote && remote.licenses && remote.licenses[code]) {
+            db.licenses[code] = remote.licenses[code];
+            lic = db.licenses[code];
+          }
+        } catch (err) {
+          console.error('[MONGODB] Failed to refresh license lookup:', err.message);
+        }
+      }
       if (!lic) {
         logAudit('activate_failed', `Invalid key attempt (${maskKey(code)}) for ${email}`, { ip });
         saveDb();
