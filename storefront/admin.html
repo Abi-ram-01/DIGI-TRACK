@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DigiHub — Storefront Admin</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #07090e; color: #f8fafc; font-family: Inter, system-ui, sans-serif; }
+    .glass { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.08); }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-bold">DigiHub Storefront Admin</h1>
+        <p class="text-xs text-slate-400">Add new apps/courses and view all orders & issued license keys.</p>
+      </div>
+      <a href="/" class="text-xs px-3 py-2 rounded-lg border border-white/15 hover:bg-white/5">← Back to Store</a>
+    </div>
+
+    <!-- Login Box -->
+    <div id="loginBox" class="glass rounded-2xl p-6 max-w-sm">
+      <label class="block text-xs text-slate-400 mb-1">Admin Password</label>
+      <input id="adminPass" type="password" placeholder="Default: admin2027"
+        class="w-full bg-black/40 border border-white/15 rounded-xl px-3 py-2 text-sm text-white mb-3" />
+      <button onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm">Unlock Admin</button>
+      <p id="loginErr" class="text-xs text-rose-400 mt-2 hidden"></p>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDash" class="hidden space-y-6">
+      <!-- Add Product -->
+      <div class="glass rounded-2xl p-6">
+        <h2 class="text-lg font-bold mb-4">Add New Product / Course / App</h2>
+        <form id="addProductForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <input id="pName" required placeholder="Product name (e.g. Study Pro)" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2" />
+          <input id="pCategory" required placeholder="Category (e.g. Education Course)" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2" />
+          <input id="pTagline" placeholder="Short tagline" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2 sm:col-span-2" />
+          <textarea id="pDesc" rows="2" placeholder="Description" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2 sm:col-span-2"></textarea>
+          <input id="pPrice" type="number" required placeholder="Price (e.g. 499)" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2" />
+          <input id="pPrefix" placeholder="Key prefix (e.g. AUR, EDU)" maxlength="4" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2 uppercase" />
+          <input id="pUrl" placeholder="App URL (e.g. https://...)" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2" />
+          <select id="pStatus" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2">
+            <option value="live">Live Now</option>
+            <option value="coming_soon">Coming Soon</option>
+          </select>
+          <textarea id="pFeatures" rows="2" placeholder="Features (one per line)" class="bg-black/40 border border-white/15 rounded-xl px-3 py-2 sm:col-span-2"></textarea>
+          <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-bold">Add Product to Store</button>
+        </form>
+      </div>
+
+      <!-- Existing Products -->
+      <div class="glass rounded-2xl p-6">
+        <h2 class="text-lg font-bold mb-3">Catalog</h2>
+        <div id="catalogList" class="space-y-2 text-sm"></div>
+      </div>
+
+      <!-- Orders -->
+      <div class="glass rounded-2xl p-6 overflow-x-auto">
+        <h2 class="text-lg font-bold mb-3">Orders & Issued License Keys</h2>
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-white/10">
+            <tr>
+              <th class="py-2 pr-3">Order</th>
+              <th class="py-2 pr-3">Product</th>
+              <th class="py-2 pr-3">Buyer</th>
+              <th class="py-2 pr-3">License Key</th>
+              <th class="py-2">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let adminPassword = '';
+
+    async function loginAdmin() {
+      adminPassword = document.getElementById('adminPass').value;
+      const res = await fetch('/api/admin/orders', { headers: { 'x-admin-password': adminPassword } });
+      if (!res.ok) {
+        const err = document.getElementById('loginErr');
+        err.textContent = 'Invalid admin password.';
+        err.classList.remove('hidden');
+        return;
+      }
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('adminDash').classList.remove('hidden');
+      await refreshAll();
+    }
+
+    async function refreshAll() {
+      const [pRes, oRes] = await Promise.all([
+        fetch('/api/products'),
+        fetch('/api/admin/orders', { headers: { 'x-admin-password': adminPassword } })
+      ]);
+      const pData = await pRes.json();
+      const oData = await oRes.json();
+
+      document.getElementById('catalogList').innerHTML = (pData.products || []).map(p => `
+        <div class="flex items-center justify-between gap-3 bg-black/30 rounded-xl px-4 py-2.5 border border-white/5">
+          <div>
+            <strong>${p.name}</strong> <span class="text-xs text-slate-400">· ${p.category} · ₹${p.price} · ${p.status}</span>
+          </div>
+          <button onclick="deleteProduct('${p.id}')" class="text-xs text-rose-400 hover:underline">Delete</button>
+        </div>
+      `).join('');
+
+      document.getElementById('ordersBody').innerHTML = (oData.orders || []).map(o => `
+        <tr class="border-b border-white/5">
+          <td class="py-2 pr-3 font-mono">${o.id}</td>
+          <td class="py-2 pr-3">${o.productName}</td>
+          <td class="py-2 pr-3">${o.customerName} <span class="text-slate-500">(${o.customerEmail})</span></td>
+          <td class="py-2 pr-3 font-mono text-emerald-300">${o.licenseKey}</td>
+          <td class="py-2">₹${o.amount}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="py-4 text-slate-500">No orders yet.</td></tr>';
+    }
+
+    window.deleteProduct = async function(id) {
+      await fetch(`/api/admin/products/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-password': adminPassword }
+      });
+      refreshAll();
+    };
+
+    document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetch('/api/admin/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': adminPassword },
+        body: JSON.stringify({
+          name: document.getElementById('pName').value,
+          category: document.getElementById('pCategory').value,
+          tagline: document.getElementById('pTagline').value,
+          description: document.getElementById('pDesc').value,
+          price: document.getElementById('pPrice').value,
+          prefix: document.getElementById('pPrefix').value,
+          appUrl: document.getElementById('pUrl').value,
+          status: document.getElementById('pStatus').value,
+          features: document.getElementById('pFeatures').value
+        })
+      });
+      e.target.reset();
+      refreshAll();
+    });
+  </script>
+</body>
+</html>

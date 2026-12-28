@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DigiHub — Digital Products, Apps & Courses</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background: #07090e; color: #f8fafc; font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .glass { background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.08); }
+    .gradient-text { background: linear-gradient(135deg, #34d399, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30">
+  <!-- Navbar -->
+  <header class="sticky top-0 z-30 glass border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-500 flex items-center justify-center font-black text-slate-950">D</div>
+        <span class="font-bold text-lg tracking-tight">DigiHub</span>
+      </a>
+      <nav class="hidden sm:flex items-center gap-6 text-sm text-slate-300">
+        <a href="#products" class="hover:text-white transition">Products</a>
+        <a href="#how-it-works" class="hover:text-white transition">How it works</a>
+        <a href="https://digi-track-sj6l.onrender.com/" target="_blank" class="hover:text-emerald-400 transition">Open DigiTrack</a>
+      </nav>
+      <a href="/admin" class="text-xs px-3 py-1.5 rounded-lg border border-white/15 text-slate-300 hover:text-white hover:bg-white/5 transition">Admin</a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-16 pb-14 text-center">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-medium mb-6">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Instant License Delivery to Your Email
+    </div>
+    <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-tight max-w-3xl mx-auto">
+      Premium <span class="gradient-text">Digital Apps & Courses</span> Built for Focus
+    </h1>
+    <p class="mt-5 text-slate-400 text-base sm:text-lg max-w-2xl mx-auto">
+      Buy once, receive your personal license key immediately via email, create your password, and access your apps on desktop and mobile.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a href="#products" class="px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-bold text-sm hover:opacity-95 transition">Explore Products →</a>
+      <a href="#how-it-works" class="px-6 py-3 rounded-xl glass text-slate-200 font-medium text-sm hover:bg-white/10 transition">How License Activation Works</a>
+    </div>
+  </section>
+
+  <!-- Products Grid -->
+  <section id="products" class="max-w-6xl mx-auto px-4 sm:px-6 py-12">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold">Our Digital Products</h2>
+        <p class="text-slate-400 text-sm mt-1">Starting with DigiTrack 2027 — more apps and courses launching soon.</p>
+      </div>
+      <div id="categoryFilter" class="flex flex-wrap gap-2"></div>
+    </div>
+    <div id="productsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <h2 class="text-2xl sm:text-3xl font-bold text-center mb-10">How It Works</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="glass rounded-2xl p-6">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 font-bold flex items-center justify-center mb-4">1</div>
+        <h3 class="font-semibold text-lg">Choose & Pay</h3>
+        <p class="text-sm text-slate-400 mt-2">Select DigiTrack or any upcoming course, enter your name and email, and complete your purchase.</p>
+      </div>
+      <div class="glass rounded-2xl p-6">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 font-bold flex items-center justify-center mb-4">2</div>
+        <h3 class="font-semibold text-lg">Get License Key</h3>
+        <p class="text-sm text-slate-400 mt-2">Your unique license key (e.g. <code class="text-emerald-300">AUR-XXXX-XXXX-XXXX-XXXX</code>) is generated and sent straight to your email.</p>
+      </div>
+      <div class="glass rounded-2xl p-6">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 font-bold flex items-center justify-center mb-4">3</div>
+        <h3 class="font-semibold text-lg">Activate & Use</h3>
+        <p class="text-sm text-slate-400 mt-2">Open the app, choose <strong>Activate License</strong>, paste your key, create your password, and start syncing everywhere.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-white/10 py-8 text-center text-xs text-slate-500">
+    © 2026–2027 DigiHub · Instant Digital Product Delivery
+  </footer>
+
+  <!-- Checkout Modal -->
+  <div id="checkoutModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-6 sm:p-7 border border-white/15 relative">
+      <button onclick="closeCheckout()" class="absolute top-4 right-4 text-slate-400 hover:text-white text-xl leading-none">&times;</button>
+
+      <!-- Step 1: Buyer Details -->
+      <div id="checkoutFormWrap">
+        <div class="text-xs font-mono uppercase tracking-wider text-emerald-400 mb-1">Instant Checkout</div>
+        <h3 id="modalProductName" class="text-2xl font-bold">Product</h3>
+        <p id="modalProductPrice" class="text-slate-400 text-sm mt-1 mb-5"></p>
+        <form id="checkoutForm" class="space-y-4">
+          <input type="hidden" id="modalProductId" />
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Full Name</label>
+            <input id="buyerName" type="text" required placeholder="Your full name"
+              class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Email Address (License Key will be sent here)</label>
+            <input id="buyerEmail" type="email" required placeholder="you@example.com"
+              class="w-full bg-black/40 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          </div>
+          <div id="checkoutError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
+          <button type="submit" id="payBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 text-slate-950 font-bold text-sm hover:opacity-95 transition">
+            Complete Payment & Get License Key
+          </button>
+          <p class="text-[11px] text-slate-500 text-center">Demo checkout mode active. Connect Razorpay/Stripe in <code>server.js</code> for live payments.</p>
+        </form>
+      </div>
+
+      <!-- Step 2: Success & License Key -->
+      <div id="checkoutSuccessWrap" class="hidden text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-2xl">✓</div>
+        <h3 class="text-2xl font-bold">Payment Successful!</h3>
+        <p id="successEmailNote" class="text-sm text-slate-400"></p>
+        <div class="bg-black/50 border border-emerald-500/40 rounded-2xl p-4">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Your License Key</div>
+          <div id="issuedKeyText" class="font-mono text-lg sm:text-xl font-bold text-emerald-300 mt-1 select-all"></div>
+          <button type="button" onclick="copyIssuedKey()" class="mt-2.5 text-xs px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white transition">Copy Key</button>
+        </div>
+        <p class="text-xs text-slate-400">Open the app → <strong>Activate License</strong> → paste your key → create your own password.</p>
+        <a id="openAppLink" href="#" target="_blank" class="block w-full py-3 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm hover:opacity-95 transition">Open & Activate App →</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allProducts = [];
+    let activeCategory = 'All';
+
+    function formatPrice(price, currency = 'INR') {
+      const symbol = currency === 'USD' ? '$' : '₹';
+      return `${symbol}${Number(price).toLocaleString()}`;
+    }
+
+    async function loadProducts() {
+      const res = await fetch('/api/products');
+      const data = await res.json();
+      allProducts = data.products || [];
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderCategories() {
+      const cats = ['All', ...new Set(allProducts.map(p => p.category))];
+      document.getElementById('categoryFilter').innerHTML = cats.map(c => `
+        <button onclick="activeCategory='${c}'; renderCategories(); renderProducts();"
+          class="px-3 py-1.5 rounded-full text-xs font-medium border transition ${activeCategory === c ? 'bg-white text-slate-950 border-white' : 'border-white/15 text-slate-300 hover:bg-white/5'}">
+          ${c}
+        </button>
+      `).join('');
+    }
+
+    function renderProducts() {
+      const list = activeCategory === 'All' ? allProducts : allProducts.filter(p => p.category === activeCategory);
+      document.getElementById('productsGrid').innerHTML = list.map(p => {
+        const isLive = p.status === 'live';
+        return `
+          <div class="glass rounded-3xl p-6 flex flex-col justify-between ${p.featured ? 'ring-1 ring-emerald-500/40' : ''}">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="text-[11px] font-mono uppercase tracking-wider text-slate-400">${p.category}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase ${isLive ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'}">
+                  ${isLive ? 'Live Now' : 'Coming Soon'}
+                </span>
+              </div>
+              <h3 class="text-xl font-bold">${p.name}</h3>
+              <p class="text-sm text-emerald-300/90 mt-1">${p.tagline || ''}</p>
+              <p class="text-xs text-slate-400 mt-3 leading-relaxed">${p.description || ''}</p>
+              <ul class="mt-4 space-y-1.5 text-xs text-slate-300">
+                ${(p.features || []).map(f => `<li class="flex items-start gap-2"><span class="text-emerald-400">✓</span><span>${f}</span></li>`).join('')}
+              </ul>
+            </div>
+            <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-2xl font-extrabold">${formatPrice(p.price, p.currency)}</div>
+                <div class="text-[10px] text-slate-500">One-time payment</div>
+              </div>
+              ${isLive
+                ? `<button onclick="openCheckout('${p.id}')" class="px-5 py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-bold text-xs hover:opacity-95 transition">Buy Now</button>`
+                : `<button disabled class="px-4 py-2.5 rounded-xl bg-white/5 text-slate-500 font-semibold text-xs cursor-not-allowed">Coming Soon</button>`
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.openCheckout = function(productId) {
+      const p = allProducts.find(x => x.id === productId);
+      if (!p) return;
+      document.getElementById('modalProductId').value = p.id;
+      document.getElementById('modalProductName').textContent = p.name;
+      document.getElementById('modalProductPrice').textContent = `${formatPrice(p.price, p.currency)} · Instant license key delivery`;
+      document.getElementById('checkoutFormWrap').classList.remove('hidden');
+      document.getElementById('checkoutSuccessWrap').classList.add('hidden');
+      document.getElementById('checkoutError').classList.add('hidden');
+      const m = document.getElementById('checkoutModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    window.closeCheckout = function() {
+      const m = document.getElementById('checkoutModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    };
+
+    window.copyIssuedKey = function() {
+      const key = document.getElementById('issuedKeyText').textContent.trim();
+      navigator.clipboard.writeText(key);
+    };
+
+    document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('payBtn');
+      const errEl = document.getElementById('checkoutError');
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Processing...';
+
+      try {
+        const res = await fetch('/api/orders/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            productId: document.getElementById('modalProductId').value,
+            name: document.getElementById('buyerName').value.trim(),
+            email: document.getElementById('buyerEmail').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Checkout failed');
+
+        document.getElementById('issuedKeyText').textContent = data.order.licenseKey;
+        document.getElementById('openAppLink').href = data.appUrl || '#';
+        document.getElementById('successEmailNote').textContent =
+          data.emailStatus?.sent
+            ? `We also emailed your license key to ${data.order.customerEmail}.`
+            : `Order confirmed for ${data.order.customerEmail}. Copy your license key below (email delivery activates once RESEND_API_KEY is set).`;
+
+        document.getElementById('checkoutFormWrap').classList.add('hidden');
+        document.getElementById('checkoutSuccessWrap').classList.remove('hidden');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Complete Payment & Get License Key';
+      }
+    });
+
+    loadProducts();
+  </script>
+</body>
+</html>
