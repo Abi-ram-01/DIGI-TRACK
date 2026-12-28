@@ -1,0 +1,18 @@
+{
+  "name": "aurelia-2027",
+  "version": "2.0.0",
+  "description": "AURELIA 2027 — Commercial Daily Checkpoint & 365-Dot Integrity Tracker with License Verification, Device Locking, Cloud Sync & Seller Admin Panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "gen-keys": "node generate-keys.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+    "mongodb": "^8.0.0"
+  }
+}

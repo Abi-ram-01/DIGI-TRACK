@@ -1,0 +1,2642 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#10b981" />
+  <title>AURELIA 2027 — Daily Checkpoint & 365-Dot Integrity Tracker</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#07080B',
+            surface: 'rgba(18, 20, 28, 0.65)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-primary: #07080B;
+      --border-glass: rgba(255, 255, 255, 0.08);
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-glow: rgba(16, 185, 129, 0.72);
+      --accent-secondary: #6366f1;
+    }
+
+    body[data-theme="indigo"] {
+      --accent: #818cf8;
+      --accent-soft: rgba(129, 140, 248, 0.16);
+      --accent-glow: rgba(129, 140, 248, 0.75);
+      --accent-secondary: #38bdf8;
+    }
+    body[data-theme="amber"] {
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-glow: rgba(245, 158, 11, 0.75);
+      --accent-secondary: #f97316;
+    }
+    body[data-theme="rose"] {
+      --accent: #fb7185;
+      --accent-soft: rgba(251, 113, 133, 0.16);
+      --accent-glow: rgba(251, 113, 133, 0.75);
+      --accent-secondary: #a855f7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-primary);
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 14% 10%, var(--accent-soft), transparent 42%),
+        radial-gradient(circle at 86% 18%, rgba(99, 102, 241, 0.14), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(244, 63, 94, 0.08), transparent 45%),
+        #07080B;
+      filter: saturate(120%);
+      transition: background 0.4s ease;
+    }
+
+    .noise-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      opacity: 0.03;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .glass {
+      background: rgba(16, 18, 26, 0.66);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    .glass-card {
+      background: rgba(22, 25, 36, 0.56);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(255, 255, 255, 0.14);
+      background: rgba(28, 32, 46, 0.68);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
+
+    .year-dot {
+      transition: transform 0.18s ease, filter 0.18s ease, fill 0.22s ease, opacity 0.2s ease;
+      cursor: pointer;
+    }
+    .year-dot:hover {
+      transform: scale(1.65);
+      transform-box: fill-box;
+      transform-origin: center;
+      filter: brightness(1.3);
+    }
+
+    .dot-green { filter: drop-shadow(0 0 6px rgba(16, 185, 129, 0.72)); }
+    .dot-red { filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.7)); }
+    .dot-amber { filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.9)); animation: pulseAmber 2s infinite; }
+    .dot-dim { opacity: 0.14; }
+
+    @keyframes pulseAmber {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    .nav-pill.active {
+      background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05));
+      color: #ffffff;
+      border-color: rgba(255,255,255,0.18);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.35);
+    }
+
+    .modal-backdrop {
+      background: rgba(3, 4, 7, 0.8);
+      backdrop-filter: blur(10px);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(12px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter { animation: slideUp 0.22s ease-out; }
+
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; }
+      .aurora-bg, .noise-overlay, #authGate, .no-print, #toastContainer { display: none !important; }
+      .glass, .glass-card { background: #fff !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; color: #0f172a !important; }
+      .text-white, .text-slate-200, .text-slate-300 { color: #0f172a !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <div class="aurora-bg"></div>
+  <div class="noise-overlay"></div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- TOOLTIP FOR 365-DOT CANVAS -->
+  <div id="dotTooltip" class="fixed pointer-events-none z-50 hidden px-3 py-2 rounded-xl glass text-xs shadow-2xl border border-white/15 max-w-[230px]">
+    <div id="ttDate" class="font-display font-bold text-white"></div>
+    <div id="ttStatus" class="font-mono text-[11px] mt-0.5"></div>
+    <div id="ttRatio" class="text-slate-300 text-[10px] mt-0.5"></div>
+    <div id="ttNote" class="text-slate-400 text-[10px] mt-1 italic line-clamp-2 hidden"></div>
+  </div>
+
+  <!-- ================= AUTH / LICENSE VERIFICATION GATE ================= -->
+  <div id="authGate" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="glass rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-white/15 shadow-2xl my-auto">
+      <div class="flex items-center gap-3.5 mb-5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-emerald-500/25 shrink-0">
+          <i data-lucide="shield-check" class="w-6 h-6 text-slate-950 stroke-[2.5]"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-xl tracking-tight text-white">AURELIA 2027</h1>
+          <p class="text-xs text-slate-400">Licensed Digital Product · Verified Access Only</p>
+        </div>
+      </div>
+
+      <!-- Warning when opened directly via file:// -->
+      <div id="fileProtocolWarn" class="hidden mb-4 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+        <div class="font-semibold flex items-center gap-1.5 mb-1"><i data-lucide="alert-triangle" class="w-4 h-4"></i> Server Verification Required</div>
+        This copy is protected against unauthorized offline sharing. Please open it through your live licensed server URL (or run <code class="font-mono bg-black/40 px-1.5 py-0.5 rounded">node server.js</code> locally and visit <code class="font-mono bg-black/40 px-1.5 py-0.5 rounded">http://localhost:3000</code>).
+      </div>
+
+      <!-- Switch Tabs -->
+      <div class="grid grid-cols-2 gap-1.5 bg-black/35 p-1 rounded-xl border border-white/10 mb-5">
+        <button id="authTabActivate" type="button" class="py-2 rounded-lg text-xs font-semibold bg-white/15 text-white transition">Activate License</button>
+        <button id="authTabLogin" type="button" class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition">Sign In</button>
+      </div>
+
+      <!-- Activate Form -->
+      <form id="activateForm" class="space-y-3">
+        <div>
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Full Name</label>
+          <input id="actName" type="text" required placeholder="Your name"
+            class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Buyer Email</label>
+          <input id="actEmail" type="email" required placeholder="you@example.com"
+            class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">License Key</label>
+          <input id="actKey" type="text" required placeholder="AUR-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"
+            class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase tracking-wider text-emerald-300 placeholder-slate-500 focus:outline-none focus:border-emerald-500/60" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Create Account Password</label>
+          <input id="actPassword" type="password" required minlength="6" placeholder="Min. 6 characters"
+            class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60" />
+        </div>
+        <div id="actError" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
+        <button id="actSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-semibold text-sm shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4"></i> Verify License & Activate
+        </button>
+      </form>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="hidden space-y-3">
+        <div>
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Registered Email</label>
+          <input id="loginEmail" type="email" required placeholder="you@example.com"
+            class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Password</label>
+          <input id="loginPassword" type="password" required placeholder="Enter your password"
+            class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60" />
+        </div>
+        <div id="loginError" class="hidden text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></div>
+        <button id="loginSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-white hover:bg-slate-200 text-slate-950 font-semibold text-sm transition flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i> Sign In & Sync
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+        <span class="flex items-center gap-1"><i data-lucide="lock" class="w-3 h-3 text-emerald-400"></i> Device-bound anti-piracy protection</span>
+        <span>Cloud Sync · Offline PWA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= LOADING OVERLAY ================= -->
+  <div id="bootLoader" class="fixed inset-0 z-[75] flex flex-col items-center justify-center bg-[#07080B] gap-3">
+    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-indigo-500 flex items-center justify-center animate-pulse">
+      <i data-lucide="orbit" class="w-6 h-6 text-slate-950"></i>
+    </div>
+    <div class="text-xs font-mono text-slate-400 tracking-wider uppercase">Verifying license...</div>
+  </div>
+
+  <!-- ================= MAIN APPLICATION SHELL ================= -->
+  <div id="appShell" class="hidden max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 pt-4 pb-24 lg:py-5">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <div class="flex flex-col lg:flex-row gap-5 items-start">
+      <!-- Mobile Compact Top Bar -->
+      <div class="lg:hidden no-print w-full glass rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 sticky top-3 z-30">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+            <i data-lucide="orbit" class="w-4 h-4 text-slate-950 stroke-[2.5]"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="font-display font-extrabold text-sm tracking-tight text-white truncate">AURELIA 2027</div>
+            <div class="text-[10px] font-mono text-slate-400">Tap menu for controls</div>
+          </div>
+        </div>
+        <button type="button" onclick="toggleSidebar(true)" class="glass-card p-2 rounded-xl text-slate-200 hover:text-white shrink-0" aria-label="Open menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Left Sidebar Navigation & Controls -->
+      <aside id="sideNav" class="no-print fixed lg:sticky top-0 lg:top-5 left-0 z-50 lg:z-10 h-full lg:h-auto lg:max-h-[calc(100vh-2.5rem)] w-72 lg:w-64 xl:w-72 shrink-0 glass lg:rounded-3xl p-4 sm:p-5 flex flex-col gap-5 overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out border-r lg:border border-white/10">
+        <!-- Brand -->
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+              <i data-lucide="orbit" class="w-5 h-5 text-slate-950 stroke-[2.5]"></i>
+            </div>
+            <div class="min-w-0">
+              <h1 id="brandTitle" class="font-display font-extrabold text-base tracking-tight text-white truncate">AURELIA 2027</h1>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                <span id="planBadge" class="px-2 py-0.5 text-[9px] font-mono font-semibold uppercase tracking-wider rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">PRO</span>
+                <span id="syncBadge" class="px-2 py-0.5 text-[9px] font-mono rounded-full bg-white/5 text-slate-300 border border-white/10 flex items-center gap-1">
+                  <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> <span id="syncText">Synced</span>
+                </span>
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleSidebar(false)" class="lg:hidden glass-card p-1.5 rounded-lg text-slate-400 hover:text-white shrink-0" aria-label="Close menu">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <p id="northStarDisplay" class="text-xs text-slate-400 leading-relaxed -mt-2">Ship daily, verify every checkpoint, paint 2027 green.</p>
+
+        <!-- Vertical Navigation with Shortcut Numbers -->
+        <nav class="flex flex-col gap-1.5" aria-label="Primary Navigation">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-2 pb-0.5">Navigation</div>
+          <button data-tab="canvas" onclick="toggleSidebar(false)" class="nav-pill active w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 border border-transparent flex items-center justify-between gap-2 whitespace-nowrap transition hover:bg-white/5">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> 365 Canvas
+            </span>
+            <kbd class="px-1.5 py-0.5 rounded-md bg-white/10 text-[10px] font-mono text-slate-300">1</kbd>
+          </button>
+          <button data-tab="checkpoints" onclick="toggleSidebar(false)" class="nav-pill w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 border border-transparent flex items-center justify-between gap-2 whitespace-nowrap transition hover:bg-white/5">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="shield-check" class="w-4 h-4"></i> Checkpoints
+            </span>
+            <kbd class="px-1.5 py-0.5 rounded-md bg-white/10 text-[10px] font-mono text-slate-300">2</kbd>
+          </button>
+          <button data-tab="habits" onclick="toggleSidebar(false)" class="nav-pill w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 border border-transparent flex items-center justify-between gap-2 whitespace-nowrap transition hover:bg-white/5">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="repeat" class="w-4 h-4"></i> Daily Habits
+            </span>
+            <kbd class="px-1.5 py-0.5 rounded-md bg-white/10 text-[10px] font-mono text-slate-300">3</kbd>
+          </button>
+          <button data-tab="analytics" onclick="toggleSidebar(false)" class="nav-pill w-full px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 border border-transparent flex items-center justify-between gap-2 whitespace-nowrap transition hover:bg-white/5">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Analytics
+            </span>
+            <kbd class="px-1.5 py-0.5 rounded-md bg-white/10 text-[10px] font-mono text-slate-300">4</kbd>
+          </button>
+        </nav>
+
+        <div class="border-t border-white/10 pt-4 mt-auto flex flex-col gap-3">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 px-1">Controls</div>
+          <select id="workspaceSelect" title="Switch Profile / Workspace" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500/50"></select>
+          <button id="installPwaBtn" class="hidden w-full glass-card px-3 py-2.5 rounded-xl text-xs font-medium text-emerald-300 flex items-center justify-center gap-2" title="Install App">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Install App</span>
+          </button>
+          <div class="glass-card rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div id="userNameDisplay" class="text-xs font-semibold text-white leading-tight truncate">Owner</div>
+              <div id="activeDayBadge" class="text-[10px] font-mono text-emerald-400 mt-0.5">Day 1 / 365</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="openSettingsBtn" class="glass-card px-3 py-2.5 rounded-xl text-xs font-medium text-slate-300 hover:text-white flex items-center justify-center gap-1.5" title="Settings, License & Export">
+              <i data-lucide="settings-2" class="w-4 h-4"></i> Settings
+            </button>
+            <button id="signOutBtn" class="glass-card px-3 py-2.5 rounded-xl text-xs font-medium text-slate-400 hover:text-rose-400 flex items-center justify-center gap-1.5" title="Sign Out">
+              <i data-lucide="log-out" class="w-4 h-4"></i> Sign Out
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content Column -->
+      <div class="flex-1 min-w-0 w-full space-y-5">
+
+    <!-- Countdown Banner (shown cleanly before Jan 1, 2027) -->
+    <div id="countdownBanner" class="hidden glass rounded-2xl px-4 py-3 border border-indigo-500/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-indigo-200">
+        <i data-lucide="calendar-clock" class="w-4 h-4 text-indigo-400"></i>
+        <span id="countdownText">2027 begins soon — set up your recurring habits now to hit Day 1 running!</span>
+      </div>
+      <button onclick="switchTab('habits')" class="text-emerald-400 hover:underline font-medium no-print">Configure Habits →</button>
+    </div>
+
+    <!-- KPI Strip -->
+    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Green Days</div>
+          <div id="kpiGreen" class="font-display font-bold text-2xl text-emerald-400 mt-0.5">0</div>
+        </div>
+        <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400/70"></i>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Missed / Red</div>
+          <div id="kpiRed" class="font-display font-bold text-2xl text-rose-400 mt-0.5">0</div>
+        </div>
+        <i data-lucide="x-circle" class="w-5 h-5 text-rose-400/70"></i>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Current Streak</div>
+          <div id="kpiStreak" class="font-display font-bold text-2xl text-amber-400 mt-0.5">0d</div>
+        </div>
+        <i data-lucide="flame" class="w-5 h-5 text-amber-400/70"></i>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Best Streak</div>
+          <div id="kpiBestStreak" class="font-display font-bold text-2xl text-orange-300 mt-0.5">0d</div>
+        </div>
+        <i data-lucide="trophy" class="w-5 h-5 text-orange-300/70"></i>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Integrity</div>
+          <div id="kpiIntegrity" class="font-display font-bold text-2xl text-indigo-300 mt-0.5">0%</div>
+        </div>
+        <i data-lucide="shield" class="w-5 h-5 text-indigo-300/70"></i>
+      </div>
+      <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Year Progress</div>
+          <div id="kpiProgress" class="font-display font-bold text-2xl text-teal-300 mt-0.5">0%</div>
+        </div>
+        <i data-lucide="compass" class="w-5 h-5 text-teal-300/70"></i>
+      </div>
+    </section>
+
+    <!-- ============ TAB 1: 365-DOT YEAR CANVAS ============ -->
+    <main id="tab-canvas" class="space-y-4">
+      <div class="glass rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-display font-bold text-xl text-white">2027 365-Dot Integrity Canvas</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Every dot = one day. <span class="text-emerald-400 font-medium">Green</span> when 100% completed & verified, <span class="text-rose-400 font-medium">Red</span> when missed or locked incomplete. Click any dot to open its day.</p>
+          </div>
+          <!-- Layout Switcher -->
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <div class="flex items-center bg-black/40 p-1 rounded-xl border border-white/10 overflow-x-auto">
+              <button data-layout="spiral" class="layout-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-white bg-white/15 transition">Spiral</button>
+              <button data-layout="rings" class="layout-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">Rings</button>
+              <button data-layout="diamond" class="layout-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">Diamond</button>
+              <button data-layout="heatmap" class="layout-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition">Monthly Heatmap</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Filter & Month Quick Jump -->
+        <div class="no-print flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button data-dotfilter="all" class="dot-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/15 text-white border border-white/20">All</button>
+            <button data-dotfilter="green" class="dot-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-emerald-300 border border-white/5 hover:border-emerald-500/30">Green</button>
+            <button data-dotfilter="red" class="dot-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-rose-300 border border-white/5 hover:border-rose-500/30">Red</button>
+            <button data-dotfilter="pending" class="dot-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-400 border border-white/5 hover:border-white/20">Unfilled</button>
+          </div>
+          <div id="monthJumpBar" class="flex items-center gap-1 overflow-x-auto max-w-full pb-1"></div>
+        </div>
+
+        <!-- SVG Canvas -->
+        <div class="relative w-full aspect-[16/10] sm:aspect-[16/9] max-h-[540px] rounded-2xl bg-black/35 border border-white/5 overflow-hidden flex items-center justify-center">
+          <svg id="yearCanvas" viewBox="0 0 860 500" class="w-full h-full"></svg>
+          <div class="absolute bottom-3 left-3 flex flex-wrap items-center gap-3 px-3 py-1.5 rounded-xl bg-black/65 backdrop-blur-md border border-white/10 text-[10px] font-mono">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Verified</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Missed</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Active Day</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border border-slate-600 bg-slate-800/60"></span> Open / Future</span>
+          </div>
+        </div>
+
+        <!-- Bottom Action Bar -->
+        <div class="no-print mt-4 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/5">
+          <div id="simulatorControls" class="hidden flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-amber-400/80 mr-1">Sandbox:</span>
+            <button id="demoGreenBtn" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> +1 Green
+            </button>
+            <button id="demoRedBtn" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> +1 Red
+            </button>
+          </div>
+          <div class="text-[11px] text-slate-400" id="canvasSummaryLine"></div>
+          <button id="jumpTodayBtn" class="ml-auto px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-950 hover:bg-slate-200 transition flex items-center gap-1.5">
+            Open Active Day Checklist <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ============ TAB 2: DAILY CHECKPOINTS ============ -->
+    <main id="tab-checkpoints" class="hidden space-y-5">
+      <div class="glass rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-white/10">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="prevDayBtn" class="glass-card p-1.5 rounded-lg text-slate-300 hover:text-white" title="Previous Day (←)"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+              <h2 id="selectedDayTitle" class="font-display font-bold text-lg sm:text-xl text-white">Day 1 — Jan 1, 2027</h2>
+              <button id="nextDayBtn" class="glass-card p-1.5 rounded-lg text-slate-300 hover:text-white" title="Next Day (→)"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+              <input id="datePickerInput" type="date" min="2027-01-01" max="2027-12-31" class="no-print bg-black/40 border border-white/10 rounded-lg px-2 py-1 text-[11px] font-mono text-slate-300 focus:outline-none focus:border-emerald-500/50" />
+              <span id="dayStatusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">In Progress</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1.5">2-Step Rule: Check a task complete, then click <strong class="text-emerald-400">Verify</strong> to attach proof & timestamp. All tasks verified = <span class="text-emerald-400">Green Dot</span>.</p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <button id="goActiveDayBtn" class="glass-card px-3 py-2 rounded-xl text-xs text-slate-200 hover:text-white">Active Day</button>
+            <button id="applyHabitsBtn" class="glass-card px-3 py-2 rounded-xl text-xs text-indigo-300 hover:text-indigo-200 flex items-center gap-1.5"><i data-lucide="repeat" class="w-3.5 h-3.5"></i> Sync Habits</button>
+            <button id="unlockDayBtn" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 flex items-center gap-1.5 transition">
+              <i data-lucide="unlock" class="w-3.5 h-3.5"></i> Unlock Day
+            </button>
+            <button id="lockDayBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 transition">
+              <i data-lucide="lock" class="w-4 h-4"></i> Lock Day Dot
+            </button>
+          </div>
+        </div>
+
+        <!-- Day Progress Bar -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5">
+            <span id="dayProgressLabel">0 / 0 tasks verified</span>
+            <span id="dayProgressPct" class="text-emerald-400">0%</span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-black/45 overflow-hidden border border-white/5">
+            <div id="dayProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Add Task Form -->
+        <form id="addTaskForm" class="no-print mt-5 grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <input id="taskTitleInput" type="text" required placeholder="Add a daily checkpoint (press 'N' to focus)..."
+            class="md:col-span-4 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60" />
+          <select id="taskCategoryInput" class="md:col-span-2 bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500/60">
+            <option value="Study">Study</option>
+            <option value="Health">Health</option>
+            <option value="Content">Content</option>
+            <option value="Personal">Personal</option>
+          </select>
+          <select id="taskBlockInput" class="md:col-span-2 bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500/60">
+            <option value="Morning">Morning</option>
+            <option value="Afternoon">Afternoon</option>
+            <option value="Evening">Evening</option>
+          </select>
+          <select id="taskPriorityInput" class="md:col-span-1 bg-black/40 border border-white/10 rounded-xl px-2 py-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500/60">
+            <option value="High">High</option>
+            <option value="Normal" selected>Norm</option>
+            <option value="Low">Low</option>
+          </select>
+          <label class="md:col-span-1 flex items-center justify-center gap-1 text-[10px] text-slate-300 bg-black/30 rounded-xl border border-white/10 px-2 py-2 cursor-pointer" title="Save as Recurring Daily Habit">
+            <input id="taskRepeatInput" type="checkbox" class="accent-emerald-500" /> Daily
+          </label>
+          <button type="submit" class="md:col-span-2 bg-white text-slate-950 font-semibold text-xs rounded-xl py-2.5 hover:bg-slate-200 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Task
+          </button>
+        </form>
+
+        <!-- Filters & Search -->
+        <div class="no-print mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button data-filter="All" class="filter-pill px-3 py-1 rounded-full text-xs font-medium bg-white/15 text-white border border-white/20">All</button>
+            <button data-filter="Study" class="filter-pill px-3 py-1 rounded-full text-xs font-medium text-slate-400 border border-white/5 hover:border-white/15">Study</button>
+            <button data-filter="Health" class="filter-pill px-3 py-1 rounded-full text-xs font-medium text-slate-400 border border-white/5 hover:border-white/15">Health</button>
+            <button data-filter="Content" class="filter-pill px-3 py-1 rounded-full text-xs font-medium text-slate-400 border border-white/5 hover:border-white/15">Content</button>
+            <button data-filter="Personal" class="filter-pill px-3 py-1 rounded-full text-xs font-medium text-slate-400 border border-white/5 hover:border-white/15">Personal</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <input id="taskSearchInput" type="text" placeholder="Search tasks..." class="bg-black/40 border border-white/10 rounded-full px-3 py-1 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/50 w-40" />
+            <label class="flex items-center gap-1.5 text-xs text-slate-300 cursor-pointer select-none">
+              <input id="focusModeToggle" type="checkbox" class="accent-emerald-500 rounded" />
+              High Priority Only
+            </label>
+          </div>
+        </div>
+
+        <!-- Task List -->
+        <div id="taskList" class="mt-5 space-y-2.5"></div>
+      </div>
+    </main>
+
+    <!-- ============ TAB 3: RECURRING DAILY HABITS ============ -->
+    <main id="tab-habits" class="hidden space-y-5">
+      <div class="glass rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-white/10">
+          <div>
+            <h2 class="font-display font-bold text-xl text-white">Recurring Daily Habits Library</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Active habits automatically populate every new unlocked day so your non-negotiables never slip.</p>
+          </div>
+          <button id="seedActiveDayBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync to Selected Day
+          </button>
+        </div>
+
+        <form id="addHabitForm" class="mt-5 grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <input id="habitTitleInput" type="text" required placeholder="Add a recurring daily habit (e.g., Read 20 pages, 10k steps)..."
+            class="md:col-span-5 bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60" />
+          <select id="habitCategoryInput" class="md:col-span-2 bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-slate-200">
+            <option value="Study">Study</option>
+            <option value="Health">Health</option>
+            <option value="Content">Content</option>
+            <option value="Personal">Personal</option>
+          </select>
+          <select id="habitBlockInput" class="md:col-span-2 bg-black/40 border border-white/10 rounded-xl px-3 py-2.5 text-xs text-slate-200">
+            <option value="Morning">Morning</option>
+            <option value="Afternoon">Afternoon</option>
+            <option value="Evening">Evening</option>
+          </select>
+          <select id="habitPriorityInput" class="md:col-span-1 bg-black/40 border border-white/10 rounded-xl px-2 py-2.5 text-xs text-slate-200">
+            <option value="High">High</option>
+            <option value="Normal" selected>Norm</option>
+            <option value="Low">Low</option>
+          </select>
+          <button type="submit" class="md:col-span-2 bg-white text-slate-950 font-semibold text-xs rounded-xl py-2.5 hover:bg-slate-200 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="plus" class="w-4 h-4"></i> Add Habit
+          </button>
+        </form>
+
+        <div id="habitList" class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </main>
+
+    <!-- ============ TAB 4: ANALYTICS, BADGES & MILESTONES ============ -->
+    <main id="tab-analytics" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Consistency Chart -->
+        <div class="glass rounded-3xl p-6">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-display font-bold text-lg text-white">Verification Consistency</h3>
+              <p class="text-xs text-slate-400">Daily verified task completion percentage.</p>
+            </div>
+            <div class="flex bg-black/40 p-0.5 rounded-lg border border-white/10 text-[11px]">
+              <button data-range="7" class="range-btn px-2.5 py-1 rounded-md bg-white/15 text-white">7D</button>
+              <button data-range="30" class="range-btn px-2.5 py-1 rounded-md text-slate-400 hover:text-white">30D</button>
+            </div>
+          </div>
+          <div id="weeklyChart" class="mt-5 h-48 flex items-end justify-between gap-1.5 pt-4 border-b border-white/10 overflow-x-auto"></div>
+        </div>
+
+        <!-- Category Breakdown -->
+        <div class="glass rounded-3xl p-6">
+          <h3 class="font-display font-bold text-lg text-white">Category Integrity Breakdown</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Verified completion rate across all logged checkpoints.</p>
+          <div id="categoryChart" class="mt-5 space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- Monthly Overview -->
+      <div class="glass rounded-3xl p-6">
+        <h3 class="font-display font-bold text-lg text-white">2027 Monthly Green Rate</h3>
+        <p class="text-xs text-slate-400 mt-0.5">Share of locked days verified green in each month.</p>
+        <div id="monthlyChart" class="mt-5 h-36 grid grid-cols-12 gap-2 items-end pt-3 border-b border-white/10"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Achievement Badges -->
+        <div class="glass rounded-3xl p-6">
+          <h3 class="font-display font-bold text-lg text-white">Achievement Badges</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Earn badges by maintaining verified consistency throughout 2027.</p>
+          <div id="badgesGrid" class="mt-4 grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- Quarterly Milestones -->
+        <div class="glass rounded-3xl p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-display font-bold text-lg text-white">2027 Quarterly Milestones</h3>
+              <p class="text-xs text-slate-400">Track major outcomes across Q1–Q4.</p>
+            </div>
+            <select id="msFilterQuarter" class="bg-black/40 border border-white/10 rounded-lg px-2 py-1 text-[11px] text-white">
+              <option value="All">All Qs</option>
+              <option value="Q1">Q1</option><option value="Q2">Q2</option><option value="Q3">Q3</option><option value="Q4">Q4</option>
+            </select>
+          </div>
+          <form id="milestoneForm" class="flex gap-2 mb-4 no-print">
+            <select id="msQuarter" class="bg-black/40 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white">
+              <option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option>
+            </select>
+            <input id="msTitle" type="text" required placeholder="Add milestone (e.g., Launch 3 Digital Kits)" class="flex-1 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500/60" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-white text-slate-950 text-xs font-semibold hover:bg-slate-200 transition">Add</button>
+          </form>
+          <div id="milestoneList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Licensed Watermark Footer -->
+    <footer class="glass rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-slate-400">
+      <span id="licenseWatermark" class="flex items-center gap-1.5">
+        <i data-lucide="badge-check" class="w-3.5 h-3.5 text-emerald-400"></i> Licensed copy
+      </span>
+      <span class="hidden sm:inline text-slate-500">Shortcuts: <kbd class="px-1 bg-white/5 rounded">1-4</kbd> Tabs · <kbd class="px-1 bg-white/5 rounded">N</kbd> New Task · <kbd class="px-1 bg-white/5 rounded">←/→</kbd> Days</span>
+    </footer>
+      </div>
+    </div>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="lg:hidden no-print fixed bottom-0 left-0 right-0 z-30 glass border-t border-white/10 px-2 py-1.5 grid grid-cols-4 gap-1" aria-label="Mobile Navigation">
+      <button data-tab="canvas" class="nav-pill active flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-medium text-slate-400 border border-transparent transition">
+        <i data-lucide="sparkles" class="w-4 h-4"></i>
+        <span>1 · Canvas</span>
+      </button>
+      <button data-tab="checkpoints" class="nav-pill flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-medium text-slate-400 border border-transparent transition">
+        <i data-lucide="shield-check" class="w-4 h-4"></i>
+        <span>2 · Checks</span>
+      </button>
+      <button data-tab="habits" class="nav-pill flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-medium text-slate-400 border border-transparent transition">
+        <i data-lucide="repeat" class="w-4 h-4"></i>
+        <span>3 · Habits</span>
+      </button>
+      <button data-tab="analytics" class="nav-pill flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-medium text-slate-400 border border-transparent transition">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>4 · Stats</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ================= ONBOARDING WIZARD MODAL ================= -->
+  <div id="onboardingModal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 modal-backdrop">
+    <div class="glass rounded-3xl max-w-xl w-full p-6 sm:p-7 border border-white/15 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-mono uppercase tracking-wider text-emerald-400">Welcome Setup · Step <span id="obStepNum">1</span> / 3</span>
+          <h3 id="obStepTitle" class="font-display font-bold text-xl text-white mt-0.5">Personalize Your 2027 Tracker</h3>
+        </div>
+        <div class="flex gap-1.5">
+          <span id="obDot1" class="w-6 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="obDot2" class="w-6 h-1.5 rounded-full bg-white/15"></span>
+          <span id="obDot3" class="w-6 h-1.5 rounded-full bg-white/15"></span>
+        </div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="obStep1" class="space-y-3">
+        <div>
+          <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Display Name</label>
+          <input id="obOwner" type="text" class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Workspace / Brand Title</label>
+          <input id="obBrand" type="text" value="AURELIA 2027" class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1">Your 2027 North Star Goal</label>
+          <input id="obGoal" type="text" value="Ship daily, verify every checkpoint, paint 2027 green." class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono uppercase text-slate-400 mb-1.5">Accent Theme</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" data-obtheme="emerald" class="ob-theme-btn p-2.5 rounded-xl border border-emerald-400 bg-emerald-500/15 text-xs text-emerald-200 font-medium">Emerald</button>
+            <button type="button" data-obtheme="indigo" class="ob-theme-btn p-2.5 rounded-xl border border-white/10 bg-black/30 text-xs text-indigo-200">Indigo</button>
+            <button type="button" data-obtheme="amber" class="ob-theme-btn p-2.5 rounded-xl border border-white/10 bg-black/30 text-xs text-amber-200">Amber</button>
+            <button type="button" data-obtheme="rose" class="ob-theme-btn p-2.5 rounded-xl border border-white/10 bg-black/30 text-xs text-rose-200">Rose</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="obStep2" class="hidden space-y-2.5">
+        <p class="text-xs text-slate-400">Select the non-negotiable daily habits that should auto-fill every new day:</p>
+        <div id="obHabitPresets" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="obStep3" class="hidden space-y-3">
+        <p class="text-xs text-slate-400">Choose your default 365-dot canvas layout:</p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" data-oblayout="spiral" class="ob-layout-btn p-3 rounded-xl border border-emerald-400 bg-emerald-500/15 text-left">
+            <div class="text-xs font-bold text-white">Spiral Galaxy</div>
+            <div class="text-[10px] text-slate-400">Golden-angle organic flow</div>
+          </button>
+          <button type="button" data-oblayout="heatmap" class="ob-layout-btn p-3 rounded-xl border border-white/10 bg-black/30 text-left">
+            <div class="text-xs font-bold text-white">Monthly Heatmap</div>
+            <div class="text-[10px] text-slate-400">Jan–Dec calendar dot grid</div>
+          </button>
+          <button type="button" data-oblayout="rings" class="ob-layout-btn p-3 rounded-xl border border-white/10 bg-black/30 text-left">
+            <div class="text-xs font-bold text-white">Orbit Rings</div>
+            <div class="text-[10px] text-slate-400">Concentric 10-ring radar</div>
+          </button>
+          <button type="button" data-oblayout="diamond" class="ob-layout-btn p-3 rounded-xl border border-white/10 bg-black/30 text-left">
+            <div class="text-xs font-bold text-white">Diamond Matrix</div>
+            <div class="text-[10px] text-slate-400">Precision isometric array</div>
+          </button>
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-300 bg-black/30 p-3 rounded-xl border border-white/10 cursor-pointer">
+          <input id="obAutoDate" type="checkbox" checked class="accent-emerald-500" />
+          Auto-sync Active Day with real calendar date during 2027
+        </label>
+      </div>
+
+      <div class="flex items-center justify-between pt-3 border-t border-white/10">
+        <button id="obBackBtn" type="button" class="px-4 py-2 rounded-xl text-xs text-slate-400 hover:text-white invisible">← Back</button>
+        <button id="obNextBtn" type="button" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">Continue →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= VERIFICATION MODAL ================= -->
+  <div id="verifyModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="glass rounded-3xl max-w-md w-full p-6 border border-white/15 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2 text-emerald-400">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+          <h3 class="font-display font-bold text-base text-white">Verify Task Integrity</h3>
+        </div>
+        <button id="closeVerifyModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p id="verifyTaskLabel" class="text-xs text-slate-200 bg-white/5 p-3 rounded-xl border border-white/5 mb-4"></p>
+      <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Proof Note or Link (Optional)</label>
+      <textarea id="verifyNoteInput" rows="3" placeholder="e.g., Pushed commit #42, finished 5km run, uploaded video..."
+        class="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
+      <label class="mt-3 flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+        <input id="verifyConfirmCheck" type="checkbox" class="accent-emerald-500" />
+        I confirm this checkpoint was genuinely completed to my standard.
+      </label>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="cancelVerifyBtn" class="px-4 py-2 rounded-xl text-xs text-slate-300 hover:bg-white/5">Cancel</button>
+        <button id="confirmVerifyBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">Verify & Timestamp</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= EDIT TASK MODAL ================= -->
+  <div id="editTaskModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="glass rounded-3xl max-w-md w-full p-6 border border-white/15 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-base text-white">Edit Checkpoint</h3>
+        <button id="closeEditTaskModal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3">
+        <input id="editTaskTitle" type="text" class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white" />
+        <div class="grid grid-cols-3 gap-2">
+          <select id="editTaskCategory" class="bg-black/40 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white">
+            <option>Study</option><option>Health</option><option>Content</option><option>Personal</option>
+          </select>
+          <select id="editTaskBlock" class="bg-black/40 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white">
+            <option>Morning</option><option>Afternoon</option><option>Evening</option>
+          </select>
+          <select id="editTaskPriority" class="bg-black/40 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white">
+            <option>High</option><option>Normal</option><option>Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="cancelEditTaskBtn" class="px-4 py-2 rounded-xl text-xs text-slate-300 hover:bg-white/5">Cancel</button>
+        <button id="saveEditTaskBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-950 hover:bg-slate-200">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SETTINGS, LICENSE & DEVICES MODAL ================= -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop overflow-y-auto">
+    <div class="glass rounded-3xl max-w-xl w-full p-6 border border-white/15 shadow-2xl space-y-5 my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-bold text-lg text-white">Settings, License & Data</h3>
+        <button id="closeSettingsBtn" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <!-- Branding & Preferences -->
+      <div class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Brand / App Title</label>
+            <input id="setBrandInput" type="text" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Owner Name</label>
+            <input id="setOwnerInput" type="text" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">2027 North Star Goal</label>
+          <input id="setGoalInput" type="text" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-1">Accent Theme</label>
+            <select id="setThemeInput" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+              <option value="emerald">Emerald Neon</option>
+              <option value="indigo">Indigo Aurora</option>
+              <option value="amber">Amber Gold</option>
+              <option value="rose">Rose Cyber</option>
+            </select>
+          </div>
+          <div class="flex flex-col justify-end gap-1.5 text-xs text-slate-300">
+            <label class="flex items-center gap-2 cursor-pointer"><input id="setAutoDateInput" type="checkbox" class="accent-emerald-500" /> Auto-sync today's date</label>
+            <label class="flex items-center gap-2 cursor-pointer"><input id="setSandboxInput" type="checkbox" class="accent-amber-500" /> Show sandbox simulator</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workspaces / Multi-Profile -->
+      <div class="pt-4 border-t border-white/10 space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Workspaces / Profiles (Max 3)</div>
+          <button id="addWorkspaceBtn" type="button" class="text-[11px] text-emerald-400 hover:underline">+ New Workspace</button>
+        </div>
+        <div id="workspaceList" class="space-y-1.5"></div>
+      </div>
+
+      <!-- License & Bound Devices -->
+      <div class="pt-4 border-t border-white/10 space-y-2.5">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">License & Authorized Devices</div>
+        <div id="licenseDetailsBox" class="glass-card rounded-xl p-3 text-xs space-y-1"></div>
+        <div id="boundDevicesList" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Data Portability -->
+      <div class="pt-4 border-t border-white/10 space-y-2.5">
+        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Backup, Export & Print</div>
+        <div class="flex flex-wrap gap-2">
+          <button id="exportJsonBtn" class="px-3 py-2 rounded-xl text-xs font-medium glass-card text-white flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i> JSON</button>
+          <button id="exportCsvBtn" class="px-3 py-2 rounded-xl text-xs font-medium glass-card text-white flex items-center gap-1.5"><i data-lucide="table" class="w-3.5 h-3.5"></i> CSV</button>
+          <label class="px-3 py-2 rounded-xl text-xs font-medium glass-card text-white flex items-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import
+            <input id="importJsonInput" type="file" accept=".json" class="hidden" />
+          </label>
+          <button id="printReportBtn" class="px-3 py-2 rounded-xl text-xs font-medium glass-card text-white flex items-center gap-1.5"><i data-lucide="printer" class="w-3.5 h-3.5"></i> Print</button>
+          <button id="forceSyncBtn" class="px-3 py-2 rounded-xl text-xs font-medium glass-card text-emerald-300 flex items-center gap-1.5"><i data-lucide="cloud" class="w-3.5 h-3.5"></i> Sync Now</button>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+        <button id="resetAllBtn" class="text-xs text-rose-400 hover:underline">Reset Current Workspace</button>
+        <button id="saveSettingsBtn" class="px-5 py-2 rounded-xl text-xs font-semibold bg-white text-slate-950 hover:bg-slate-200 transition">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       AURELIA 2027 — END-TO-END LICENSED APPLICATION
+       ===================================================================== */
+    const DAYS_IN_YEAR = 365;
+    const DEVICE_KEY = 'aurelia_device_id_v2';
+    const CACHE_PREFIX = 'aurelia_cache_v2_';
+    const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const MONTH_DAYS = [31,28,31,30,31,30,31,31,30,31,30,31];
+    const HABIT_PRESETS = [
+      { title: 'Deep work sprint (90 mins)', category: 'Build', block: 'Morning', priority: 'High' },
+      { title: '30-minute workout or walk', category: 'Health', block: 'Morning', priority: 'Normal' },
+      { title: 'Read 20 pages non-fiction', category: 'Study', block: 'Evening', priority: 'Normal' },
+      { title: 'Ship 1 visible update / commit', category: 'Build', block: 'Afternoon', priority: 'High' },
+      { title: 'Publish or draft 1 content piece', category: 'Content', block: 'Afternoon', priority: 'Normal' },
+      { title: 'Review budget & daily expenses', category: 'Finance', block: 'Evening', priority: 'Low' }
+    ];
+
+    let currentUser = null;
+    let rootState = null;
+    let verifyingTaskId = null;
+    let editingTaskId = null;
+    let dotFilter = 'all';
+    let analyticsRange = 7;
+    let syncTimer = null;
+    let pendingUndo = null;
+    let deferredInstallPrompt = null;
+    let obStep = 1;
+    let obTheme = 'emerald';
+    let obLayout = 'spiral';
+
+    const isFileProtocol = location.protocol === 'file:';
+
+    function getDeviceId() {
+      let id = localStorage.getItem(DEVICE_KEY);
+      if (!id) {
+        id = (crypto.randomUUID ? crypto.randomUUID() : 'dev_' + Date.now() + '_' + Math.random().toString(36).slice(2));
+        localStorage.setItem(DEVICE_KEY, id);
+      }
+      return id;
+    }
+
+    function getDeviceLabel() {
+      const ua = navigator.userAgent;
+      let os = 'Device';
+      if (/Windows/i.test(ua)) os = 'Windows';
+      else if (/Mac OS X/i.test(ua)) os = 'macOS';
+      else if (/Android/i.test(ua)) os = 'Android';
+      else if (/iPhone|iPad/i.test(ua)) os = 'iOS';
+      else if (/Linux/i.test(ua)) os = 'Linux';
+      let br = 'Browser';
+      if (/Edg\//i.test(ua)) br = 'Edge';
+      else if (/Chrome/i.test(ua)) br = 'Chrome';
+      else if (/Firefox/i.test(ua)) br = 'Firefox';
+      else if (/Safari/i.test(ua)) br = 'Safari';
+      return `${br} on ${os}`;
+    }
+
+    function getDayOfYear2027(dateObj = new Date()) {
+      const start = new Date(2027, 0, 1);
+      const end = new Date(2027, 11, 31, 23, 59, 59);
+      if (dateObj < start) return { day: 1, status: 'pre', daysUntil: Math.ceil((start - dateObj) / 86400000) };
+      if (dateObj > end) return { day: 365, status: 'post', daysUntil: 0 };
+      const diff = Math.floor((new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()) - start) / 86400000);
+      return { day: Math.min(365, Math.max(1, diff + 1)), status: 'in_year', daysUntil: 0 };
+    }
+
+    function getDateForDay(dayNum) {
+      const d = new Date(2027, 0, dayNum);
+      return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function getIsoForDay(dayNum) {
+      const d = new Date(2027, 0, dayNum);
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `2027-${m}-${day}`;
+    }
+
+    function dayFromIso(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      if (y !== 2027) return 1;
+      const start = new Date(2027, 0, 1);
+      return Math.min(365, Math.max(1, Math.round((new Date(y, m - 1, d) - start) / 86400000) + 1));
+    }
+
+    function createEmptyWorkspace(name = 'Main 2027', owner = 'Owner') {
+      return {
+        id: 'ws_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        activeDay: 1,
+        selectedDay: 1,
+        filter: 'All',
+        focusOnly: false,
+        habits: [],
+        days: {
+          1: { locked: false, result: null, journal: '', habitsSeeded: false, tasks: [] }
+        },
+        milestones: [
+          { id: 'm1', quarter: 'Q1', title: 'Complete first 30 verified green days', done: false, progress: 0 },
+          { id: 'm2', quarter: 'Q2', title: 'Hit 100 consecutive green checkpoints', done: false, progress: 0 }
+        ],
+        settings: {
+          brand: 'AURELIA 2027',
+          owner,
+          goal: 'Ship daily, verify every checkpoint, paint 2027 green.',
+          layout: 'spiral',
+          theme: 'emerald',
+          autoDate: true,
+          showSandbox: false
+        }
+      };
+    }
+
+    function createInitialRootState(owner = 'Owner') {
+      const ws = createEmptyWorkspace('Main 2027', owner);
+      return {
+        version: 2,
+        onboardingDone: false,
+        activeWorkspaceId: ws.id,
+        workspaces: [ws]
+      };
+    }
+
+    function ws() {
+      let found = rootState.workspaces.find(w => w.id === rootState.activeWorkspaceId);
+      if (!found) {
+        found = rootState.workspaces[0];
+        rootState.activeWorkspaceId = found.id;
+      }
+      return found;
+    }
+
+    function ensureDay(dayNum) {
+      const w = ws();
+      if (!w.days[dayNum]) {
+        w.days[dayNum] = { locked: false, result: null, journal: '', habitsSeeded: false, tasks: [] };
+      }
+      if (!Array.isArray(w.days[dayNum].tasks)) w.days[dayNum].tasks = [];
+      return w.days[dayNum];
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    /* ============ TOASTS & UNDO ============ */
+    function showToast(message, type = 'success', undoFn = null) {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'border-emerald-500/40 text-emerald-100',
+        error: 'border-rose-500/40 text-rose-100',
+        info: 'border-indigo-500/40 text-indigo-100',
+        warn: 'border-amber-500/40 text-amber-100'
+      };
+      el.className = `pointer-events-auto toast-enter glass rounded-2xl px-4 py-2.5 border ${colors[type] || colors.info} text-xs flex items-center justify-between gap-3 shadow-2xl`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      if (undoFn) {
+        const btn = document.createElement('button');
+        btn.textContent = 'Undo';
+        btn.className = 'px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold shrink-0';
+        btn.onclick = () => { undoFn(); el.remove(); };
+        el.appendChild(btn);
+      }
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, undoFn ? 6000 : 3200);
+    }
+
+    /* ============ API & SYNC ENGINE ============ */
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncText');
+      if (!dot || !label) return;
+      label.textContent = text;
+      dot.className = 'w-1.5 h-1.5 rounded-full ' + (
+        mode === 'ok' ? 'bg-emerald-400' :
+        mode === 'syncing' ? 'bg-amber-400 animate-pulse' :
+        mode === 'offline' ? 'bg-slate-400' : 'bg-rose-400'
+      );
+    }
+
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+        ...options
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const err = new Error(data.error || `HTTP ${res.status}`);
+        err.status = res.status;
+        err.reason = data.reason;
+        throw err;
+      }
+      return data;
+    }
+
+    function saveLocalCache() {
+      if (!currentUser || !rootState) return;
+      try {
+        localStorage.setItem(CACHE_PREFIX + currentUser.id, JSON.stringify(rootState));
+        localStorage.setItem(CACHE_PREFIX + 'last_user', JSON.stringify(currentUser));
+      } catch {}
+    }
+
+    function clearLocalCache() {
+      if (currentUser) localStorage.removeItem(CACHE_PREFIX + currentUser.id);
+      localStorage.removeItem(CACHE_PREFIX + 'last_user');
+    }
+
+    function persistState(immediate = false) {
+      saveLocalCache();
+      if (isFileProtocol) return;
+      setSyncStatus('syncing', 'Syncing...');
+      clearTimeout(syncTimer);
+      if (immediate) pushStateToCloud();
+      else syncTimer = setTimeout(pushStateToCloud, 700);
+    }
+
+    async function pushStateToCloud() {
+      if (!currentUser || !rootState || isFileProtocol) return;
+      try {
+        await apiFetch('/api/state', { method: 'PUT', body: JSON.stringify({ state: rootState }) });
+        setSyncStatus('ok', 'Synced');
+      } catch (err) {
+        if (err.status === 401 || err.status === 403) {
+          handleLicenseLockout('Your license session expired or was revoked.');
+          return;
+        }
+        setSyncStatus('offline', 'Offline · Saved');
+      }
+    }
+
+    window.addEventListener('online', () => {
+      if (currentUser) {
+        setSyncStatus('syncing', 'Reconnecting...');
+        pushStateToCloud();
+      }
+    });
+
+    function handleLicenseLockout(msg) {
+      clearLocalCache();
+      currentUser = null;
+      rootState = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('onboardingModal').classList.add('hidden');
+      const authGateEl = document.getElementById('authGate');
+      authGateEl.classList.remove('hidden');
+      authGateEl.classList.add('flex');
+      authGateEl.style.display = 'flex';
+      if (msg) showToast(msg, 'error');
+    }
+
+    /* ============ BOOTSTRAP & AUTH ============ */
+    async function boot() {
+      // Register Service Worker for PWA
+      if ('serviceWorker' in navigator && !isFileProtocol) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+
+      if (isFileProtocol) {
+        document.getElementById('bootLoader').classList.add('hidden');
+        document.getElementById('fileProtocolWarn').classList.remove('hidden');
+        document.getElementById('authGate').classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      try {
+        const res = await apiFetch('/api/auth/me');
+        enterApp(res.user, res.state);
+      } catch (err) {
+        // Only fall back to cached state on genuine network failure while offline
+        if (!navigator.onLine) {
+          const cachedUser = JSON.parse(localStorage.getItem(CACHE_PREFIX + 'last_user') || 'null');
+          if (cachedUser) {
+            const cachedState = JSON.parse(localStorage.getItem(CACHE_PREFIX + cachedUser.id) || 'null');
+            if (cachedState) {
+              enterApp(cachedUser, cachedState, true);
+              return;
+            }
+          }
+        }
+        document.getElementById('bootLoader').classList.add('hidden');
+        const authGateEl = document.getElementById('authGate');
+        authGateEl.classList.remove('hidden');
+        authGateEl.classList.add('flex');
+        lucide.createIcons();
+      }
+    }
+
+    function enterApp(user, serverState, offlineMode = false) {
+      currentUser = user;
+      const cachedState = (() => {
+        try { return JSON.parse(localStorage.getItem(CACHE_PREFIX + user.id) || 'null'); } catch { return null; }
+      })();
+
+      if (serverState && serverState.workspaces) {
+        rootState = serverState;
+      } else if (cachedState && cachedState.workspaces) {
+        rootState = cachedState;
+      } else {
+        rootState = createInitialRootState(user.name || user.email.split('@')[0]);
+      }
+
+      saveLocalCache();
+
+      // Auto-sync active day if enabled and inside 2027
+      const yr = getDayOfYear2027();
+      const w = ws();
+      if (w.settings.autoDate && yr.status === 'in_year') {
+        w.activeDay = yr.day;
+      }
+
+      document.getElementById('bootLoader').classList.add('hidden');
+      const authGateEl = document.getElementById('authGate');
+      authGateEl.classList.add('hidden');
+      authGateEl.classList.remove('flex');
+      authGateEl.style.display = 'none';
+      document.getElementById('appShell').classList.remove('hidden');
+
+      setSyncStatus(offlineMode ? 'offline' : 'ok', offlineMode ? 'Offline' : 'Synced');
+
+      // Countdown banner before 2027
+      if (yr.status === 'pre') {
+        const banner = document.getElementById('countdownBanner');
+        banner.classList.remove('hidden');
+        document.getElementById('countdownText').textContent =
+          `2027 starts in ${yr.daysUntil} day${yr.daysUntil === 1 ? '' : 's'}! Configure your recurring daily habits now so Day 1 is ready.`;
+      } else {
+        document.getElementById('countdownBanner').classList.add('hidden');
+      }
+
+      applyTheme();
+      renderAll();
+
+      if (!rootState.onboardingDone) {
+        openOnboarding();
+      } else if (yr.status === 'in_year' && !w.days[w.activeDay]?.habitsSeeded && w.habits.length) {
+        seedHabitsIntoDay(w.activeDay, true);
+      }
+    }
+
+    function applyTheme() {
+      const theme = ws().settings.theme || 'emerald';
+      document.body.setAttribute('data-theme', theme);
+    }
+
+    /* ============ STATS & COMPUTATIONS ============ */
+    function computeStats() {
+      const w = ws();
+      let green = 0, red = 0, currentStreak = 0, bestStreak = 0, running = 0;
+      let totalTasks = 0, verifiedTasks = 0;
+      const catStats = {};
+
+      for (let i = 1; i <= DAYS_IN_YEAR; i++) {
+        const d = w.days[i];
+        if (d && Array.isArray(d.tasks)) {
+          d.tasks.forEach(t => {
+            totalTasks++;
+            if (!catStats[t.category]) catStats[t.category] = { total: 0, verified: 0 };
+            catStats[t.category].total++;
+            if (t.done && t.verified) {
+              verifiedTasks++;
+              catStats[t.category].verified++;
+            }
+          });
+        }
+        if (d && d.locked) {
+          if (d.result === 'green') {
+            green++;
+            running++;
+            if (running > bestStreak) bestStreak = running;
+          } else if (d.result === 'red') {
+            red++;
+            running = 0;
+          }
+        } else {
+          running = 0;
+        }
+      }
+
+      for (let i = w.activeDay; i >= 1; i--) {
+        const d = w.days[i];
+        if (d && d.locked && d.result === 'green') currentStreak++;
+        else if (i === w.activeDay && (!d || !d.locked)) continue;
+        else break;
+      }
+
+      const totalLocked = green + red;
+      const integrity = totalLocked ? Math.round((green / totalLocked) * 100) : 0;
+      const progress = Math.round((totalLocked / DAYS_IN_YEAR) * 100);
+      return { green, red, totalLocked, currentStreak, bestStreak, integrity, progress, totalTasks, verifiedTasks, catStats };
+    }
+
+    function renderAll() {
+      renderHeaderAndKPIs();
+      renderCanvas();
+      renderCheckpoints();
+      renderHabits();
+      renderAnalytics();
+      lucide.createIcons();
+    }
+
+    function renderHeaderAndKPIs() {
+      const w = ws();
+      document.getElementById('brandTitle').textContent = w.settings.brand || 'AURELIA 2027';
+      document.getElementById('userNameDisplay').textContent = w.settings.owner || currentUser?.name || 'Owner';
+      document.getElementById('northStarDisplay').textContent = w.settings.goal || '';
+      document.getElementById('activeDayBadge').textContent = `Day ${w.activeDay} / 365`;
+      document.getElementById('planBadge').textContent = (currentUser?.license?.plan || 'PRO').toUpperCase();
+
+      // Workspace dropdown
+      const sel = document.getElementById('workspaceSelect');
+      sel.innerHTML = rootState.workspaces.map(x =>
+        `<option value="${escapeHtml(x.id)}" ${x.id === w.id ? 'selected' : ''}>${escapeHtml(x.name)}</option>`
+      ).join('');
+
+      // Sandbox simulator visibility
+      document.getElementById('simulatorControls').classList.toggle('hidden', !w.settings.showSandbox);
+
+      // License Watermark
+      if (currentUser) {
+        const lic = currentUser.license;
+        document.getElementById('licenseWatermark').innerHTML =
+          `<i data-lucide="badge-check" class="w-3.5 h-3.5 text-emerald-400"></i> Licensed to <strong class="text-slate-200">${escapeHtml(currentUser.email)}</strong> · ${escapeHtml(lic.codeMasked)} · Device ${lic.devicesUsed}/${lic.maxDevices}`;
+      }
+
+      const st = computeStats();
+      document.getElementById('kpiGreen').textContent = st.green;
+      document.getElementById('kpiRed').textContent = st.red;
+      document.getElementById('kpiStreak').textContent = `${st.currentStreak}d`;
+      document.getElementById('kpiBestStreak').textContent = `${st.bestStreak}d`;
+      document.getElementById('kpiIntegrity').textContent = `${st.integrity}%`;
+      document.getElementById('kpiProgress').textContent = `${st.progress}%`;
+      document.getElementById('canvasSummaryLine').textContent =
+        `${st.totalLocked} / 365 days locked · ${st.verifiedTasks} tasks verified`;
+    }
+
+    /* ============ 365-DOT CANVAS ============ */
+    function renderMonthJumpBar() {
+      const bar = document.getElementById('monthJumpBar');
+      let acc = 1;
+      bar.innerHTML = MONTH_NAMES.map((m, idx) => {
+        const startDay = acc;
+        acc += MONTH_DAYS[idx];
+        return `<button onclick="jumpToDay(${startDay})" class="px-2 py-0.5 rounded-md text-[10px] font-mono text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">${m}</button>`;
+      }).join('');
+    }
+
+    window.jumpToDay = function(dayNum) {
+      ws().selectedDay = dayNum;
+      persistState();
+      switchTab('checkpoints');
+    };
+
+    function renderCanvas() {
+      renderMonthJumpBar();
+      const w = ws();
+      const svg = document.getElementById('yearCanvas');
+      svg.innerHTML = '';
+      const ns = 'http://www.w3.org/2000/svg';
+      const layout = w.settings.layout || 'spiral';
+      const cx = 430, cy = 248;
+
+      if (layout === 'heatmap') {
+        svg.setAttribute('viewBox', '0 0 860 500');
+        // 12-month crisp grid: 4 cols x 3 rows of months
+        const cardW = 198, cardH = 140, gapX = 14, gapY = 14;
+        const startX = 18, startY = 24;
+        let dayCounter = 1;
+        for (let m = 0; m < 12; m++) {
+          const col = m % 4;
+          const row = Math.floor(m / 4);
+          const ox = startX + col * (cardW + gapX);
+          const oy = startY + row * (cardH + gapY);
+
+          const rect = document.createElementNS(ns, 'rect');
+          rect.setAttribute('x', ox); rect.setAttribute('y', oy);
+          rect.setAttribute('width', cardW); rect.setAttribute('height', cardH);
+          rect.setAttribute('rx', 12);
+          rect.setAttribute('fill', 'rgba(255,255,255,0.02)');
+          rect.setAttribute('stroke', 'rgba(255,255,255,0.06)');
+          svg.appendChild(rect);
+
+          const label = document.createElementNS(ns, 'text');
+          label.setAttribute('x', ox + 12); label.setAttribute('y', oy + 20);
+          label.setAttribute('fill', '#cbd5e1');
+          label.setAttribute('font-size', '11');
+          label.setAttribute('font-family', 'JetBrains Mono, monospace');
+          label.setAttribute('font-weight', '600');
+          label.textContent = `${MONTH_NAMES[m].toUpperCase()} 2027`;
+          svg.appendChild(label);
+
+          const firstWeekday = new Date(2027, m, 1).getDay(); // 0=Sun
+          const daysInMonth = MONTH_DAYS[m];
+          for (let dm = 1; dm <= daysInMonth; dm++) {
+            const slot = firstWeekday + dm - 1;
+            const c = slot % 7;
+            const r = Math.floor(slot / 7);
+            const dx = ox + 22 + c * 25;
+            const dy = oy + 42 + r * 18;
+            appendDot(svg, ns, dayCounter, dx, dy, 6.2);
+            dayCounter++;
+          }
+        }
+      } else {
+        svg.setAttribute('viewBox', '0 0 860 500');
+        for (let i = 1; i <= DAYS_IN_YEAR; i++) {
+          let x, y, r = 5.4;
+          if (layout === 'spiral') {
+            const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+            const rad = 11.4 * Math.sqrt(i);
+            const theta = i * goldenAngle;
+            x = cx + rad * Math.cos(theta) * 1.24;
+            y = cy + rad * Math.sin(theta);
+          } else if (layout === 'rings') {
+            const rings = 10;
+            const idx = i - 1;
+            const ring = Math.floor((idx / DAYS_IN_YEAR) * rings);
+            const countInRing = Math.ceil(DAYS_IN_YEAR / rings);
+            const posInRing = idx % countInRing;
+            const rad = 40 + ring * 20;
+            const theta = (posInRing / countInRing) * Math.PI * 2 - Math.PI / 2;
+            x = cx + rad * Math.cos(theta) * 1.26;
+            y = cy + rad * Math.sin(theta);
+            r = 4.7;
+          } else {
+            const cols = 25;
+            const row = Math.floor((i - 1) / cols);
+            const col = (i - 1) % cols;
+            const offsetX = row % 2 === 0 ? 0 : 12.5;
+            x = 122 + col * 25 + offsetX;
+            y = 58 + row * 26.5;
+            r = 5.6;
+          }
+          appendDot(svg, ns, i, x, y, r);
+        }
+      }
+
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        const active = btn.dataset.layout === layout;
+        btn.className = `layout-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition ${active ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'}`;
+      });
+    }
+
+    function appendDot(svg, ns, dayNum, x, y, r) {
+      const w = ws();
+      const d = w.days[dayNum];
+      let fill = 'rgba(30, 41, 59, 0.58)';
+      let stroke = 'rgba(100, 116, 139, 0.35)';
+      let cls = 'year-dot';
+      let stateTag = 'pending';
+
+      if (d && d.locked) {
+        if (d.result === 'green') {
+          fill = '#10b981'; stroke = '#6ee7b7'; cls += ' dot-green'; stateTag = 'green';
+        } else {
+          fill = '#f43f5e'; stroke = '#fda4af'; cls += ' dot-red'; stateTag = 'red';
+        }
+      } else if (dayNum === w.activeDay) {
+        fill = '#f59e0b'; stroke = '#fde68a'; cls += ' dot-amber';
+        r += 1.4;
+      }
+
+      if (dotFilter !== 'all' && stateTag !== dotFilter) {
+        cls += ' dot-dim';
+      }
+
+      const circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('cx', x.toFixed(1));
+      circle.setAttribute('cy', y.toFixed(1));
+      circle.setAttribute('r', r);
+      circle.setAttribute('fill', fill);
+      circle.setAttribute('stroke', stroke);
+      circle.setAttribute('stroke-width', '1');
+      circle.setAttribute('class', cls);
+      circle.addEventListener('mouseenter', (e) => showTooltip(e, dayNum));
+      circle.addEventListener('mousemove', moveTooltip);
+      circle.addEventListener('mouseleave', hideTooltip);
+      circle.addEventListener('click', () => jumpToDay(dayNum));
+      svg.appendChild(circle);
+    }
+
+    const tooltip = document.getElementById('dotTooltip');
+    function showTooltip(e, dayNum) {
+      const w = ws();
+      const d = w.days[dayNum];
+      const dt = new Date(2027, 0, dayNum);
+      const weekday = dt.toLocaleDateString('en-US', { weekday: 'short' });
+      document.getElementById('ttDate').textContent = `Day ${dayNum} · ${weekday}, ${getDateForDay(dayNum)}`;
+      const statusEl = document.getElementById('ttStatus');
+      if (d && d.locked) {
+        statusEl.textContent = d.result === 'green' ? '● VERIFIED GREEN' : '● MISSED / RED';
+        statusEl.className = `font-mono text-[11px] mt-0.5 ${d.result === 'green' ? 'text-emerald-400' : 'text-rose-400'}`;
+      } else if (dayNum === w.activeDay) {
+        statusEl.textContent = '● ACTIVE DAY';
+        statusEl.className = 'font-mono text-[11px] mt-0.5 text-amber-400';
+      } else {
+        statusEl.textContent = '○ OPEN / FUTURE';
+        statusEl.className = 'font-mono text-[11px] mt-0.5 text-slate-400';
+      }
+      const total = d ? d.tasks.length : 0;
+      const verified = d ? d.tasks.filter(t => t.done && t.verified).length : 0;
+      document.getElementById('ttRatio').textContent = total ? `Verified: ${verified} / ${total} tasks` : 'Click to add tasks';
+      const noteEl = document.getElementById('ttNote');
+      if (d && d.journal) {
+        noteEl.textContent = `"${d.journal}"`;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+      tooltip.classList.remove('hidden');
+      moveTooltip(e);
+    }
+    function moveTooltip(e) {
+      const pad = 14;
+      const x = Math.min(window.innerWidth - 240, e.clientX + pad);
+      const y = Math.min(window.innerHeight - 100, e.clientY + pad);
+      tooltip.style.left = `${x}px`;
+      tooltip.style.top = `${y}px`;
+    }
+    function hideTooltip() { tooltip.classList.add('hidden'); }
+
+    /* ============ HABITS ENGINE ============ */
+    function seedHabitsIntoDay(dayNum, silent = false) {
+      const w = ws();
+      const d = ensureDay(dayNum);
+      if (d.locked) {
+        if (!silent) showToast('Unlock this day first to sync habits.', 'warn');
+        return 0;
+      }
+      let added = 0;
+      w.habits.filter(h => h.active !== false).forEach(h => {
+        const exists = d.tasks.some(t => t.habitId === h.id || t.title.toLowerCase() === h.title.toLowerCase());
+        if (!exists) {
+          d.tasks.push({
+            id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            habitId: h.id,
+            title: h.title,
+            category: h.category,
+            block: h.block,
+            priority: h.priority,
+            done: false,
+            verified: false,
+            proof: '',
+            verifiedAt: ''
+          });
+          added++;
+        }
+      });
+      d.habitsSeeded = true;
+      if (added > 0) {
+        persistState();
+        if (!silent) showToast(`Synced ${added} recurring habit${added === 1 ? '' : 's'} to Day ${dayNum}`);
+      } else if (!silent) {
+        showToast('All active habits are already on this day.', 'info');
+      }
+      return added;
+    }
+
+    function renderHabits() {
+      const w = ws();
+      const list = document.getElementById('habitList');
+      if (!w.habits.length) {
+        list.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-slate-500 border border-dashed border-white/10 rounded-2xl">No recurring habits yet. Add your daily non-negotiables above!</div>`;
+        return;
+      }
+      list.innerHTML = w.habits.map(h => `
+        <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3 ${h.active === false ? 'opacity-55' : ''}">
+          <div>
+            <div class="text-sm font-semibold text-white">${escapeHtml(h.title)}</div>
+            <div class="flex flex-wrap gap-1.5 mt-1.5 text-[10px] font-mono">
+              <span class="px-2 py-0.5 rounded bg-white/5 text-slate-300">${h.category}</span>
+              <span class="px-2 py-0.5 rounded bg-white/5 text-slate-400">${h.block}</span>
+              <span class="px-2 py-0.5 rounded ${h.priority === 'High' ? 'bg-amber-500/15 text-amber-300' : 'bg-white/5 text-slate-400'}">${h.priority}</span>
+              <span class="px-2 py-0.5 rounded ${h.active === false ? 'bg-slate-600/25 text-slate-400' : 'bg-emerald-500/15 text-emerald-300'}">${h.active === false ? 'PAUSED' : 'ACTIVE'}</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleHabit('${h.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] bg-white/5 hover:bg-white/10 text-slate-200">${h.active === false ? 'Resume' : 'Pause'}</button>
+            <button onclick="deleteHabit('${h.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    window.toggleHabit = function(id) {
+      const h = ws().habits.find(x => x.id === id);
+      if (!h) return;
+      h.active = h.active === false ? true : false;
+      persistState(); renderHabits();
+    };
+
+    window.deleteHabit = function(id) {
+      const w = ws();
+      const idx = w.habits.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const removed = w.habits.splice(idx, 1)[0];
+      persistState(); renderHabits();
+      showToast('Habit removed', 'info', () => {
+        w.habits.splice(idx, 0, removed);
+        persistState(); renderHabits();
+      });
+    };
+
+    /* ============ DAILY CHECKPOINTS ============ */
+    function renderCheckpoints() {
+      const w = ws();
+      const dayNum = w.selectedDay;
+      const dayData = ensureDay(dayNum);
+
+      document.getElementById('selectedDayTitle').textContent = `Day ${dayNum} — ${getDateForDay(dayNum)}`;
+      document.getElementById('datePickerInput').value = getIsoForDay(dayNum);
+
+      const pill = document.getElementById('dayStatusPill');
+      const lockBtn = document.getElementById('lockDayBtn');
+      const unlockBtn = document.getElementById('unlockDayBtn');
+
+      if (dayData.locked) {
+        pill.textContent = dayData.result === 'green' ? 'Locked: Green' : 'Locked: Red';
+        pill.className = `px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium border ${dayData.result === 'green' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/15 text-rose-300 border-rose-500/30'}`;
+        lockBtn.classList.add('hidden');
+        unlockBtn.classList.remove('hidden');
+      } else {
+        pill.textContent = dayNum === w.activeDay ? 'In Progress' : 'Open';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        lockBtn.classList.remove('hidden');
+        unlockBtn.classList.add('hidden');
+      }
+
+      // Progress bar
+      const total = dayData.tasks.length;
+      const verified = dayData.tasks.filter(t => t.done && t.verified).length;
+      const pct = total ? Math.round((verified / total) * 100) : 0;
+      document.getElementById('dayProgressLabel').textContent = `${verified} / ${total} tasks verified`;
+      document.getElementById('dayProgressPct').textContent = `${pct}%`;
+      document.getElementById('dayProgressBar').style.width = `${pct}%`;
+
+      // Journal (removed from UI; guard in case element is absent)
+      const journalEl = document.getElementById('dayJournalInput');
+      if (journalEl && document.activeElement !== journalEl) {
+        journalEl.value = dayData.journal || '';
+      }
+
+      // Search & Filter (reset stale removed filters like Build/Finance to All)
+      const validFilters = ['All', 'Study', 'Health', 'Content', 'Personal'];
+      if (!validFilters.includes(w.filter)) w.filter = 'All';
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        const isActive = btn.dataset.filter === w.filter;
+        btn.classList.toggle('bg-white/15', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('border-white/20', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+        btn.classList.toggle('border-white/5', !isActive);
+      });
+      const focusToggleEl = document.getElementById('focusModeToggle');
+      if (focusToggleEl) focusToggleEl.checked = !!w.focusOnly;
+      const searchQ = (document.getElementById('taskSearchInput').value || '').trim().toLowerCase();
+      const filtered = dayData.tasks.filter(t => {
+        if (w.filter !== 'All' && t.category !== w.filter) return false;
+        if (w.focusOnly && t.priority !== 'High') return false;
+        if (searchQ && !t.title.toLowerCase().includes(searchQ) && !(t.proof || '').toLowerCase().includes(searchQ)) return false;
+        return true;
+      });
+
+      const list = document.getElementById('taskList');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="text-center py-10 text-sm text-slate-500 border border-dashed border-white/10 rounded-2xl">
+          ${total ? 'No checkpoints match your active filter.' : 'No checkpoints for this day yet. Add one above or click <strong>Sync Habits</strong>.'}
+        </div>`;
+        return;
+      }
+
+      // Render pending tasks first (grouped by Morning / Afternoon / Evening),
+      // then move completed tasks to a dedicated section at the bottom.
+      const renderTaskCard = (t) => `
+          <div class="glass-card rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${t.done ? 'opacity-80' : ''}">
+            <div class="flex items-start gap-3">
+              <button onclick="toggleTaskDone('${t.id}')" ${dayData.locked ? 'disabled' : ''} class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center transition shrink-0 ${t.done ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-white/25 hover:border-emerald-400'} ${dayData.locked ? 'opacity-60 cursor-not-allowed' : ''}">
+                ${t.done ? '<i data-lucide="check" class="w-3.5 h-3.5 stroke-[3]"></i>' : ''}
+              </button>
+              <div>
+                <div class="text-sm font-medium ${t.done ? 'line-through text-slate-500' : 'text-white'}">${escapeHtml(t.title)}</div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] font-mono">
+                  <span class="px-2 py-0.5 rounded bg-white/5 text-slate-300">${escapeHtml(t.category)}</span>
+                  ${t.habitId ? '<span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300">HABIT</span>' : ''}
+                  ${t.priority === 'High' ? '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">HIGH</span>' : ''}
+                  ${t.verified ? `<span class="text-emerald-400 flex items-center gap-1"><i data-lucide="shield-check" class="w-3 h-3"></i> Verified ${escapeHtml(t.verifiedAt)}</span>` : ''}
+                </div>
+                ${t.proof ? `<div class="text-[11px] text-slate-400 mt-1 italic">Proof: ${escapeHtml(t.proof)}</div>` : ''}
+              </div>
+            </div>
+            <div class="no-print flex items-center gap-1.5 self-end sm:self-center shrink-0">
+              ${!dayData.locked && t.done && !t.verified ? `<button onclick="openVerifyModal('${t.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30 transition">Verify</button>` : ''}
+              ${!dayData.locked ? `<button onclick="openEditTask('${t.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-white transition" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>` : ''}
+              ${!dayData.locked ? `<button onclick="deleteTask('${t.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 transition" title="Delete"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+            </div>
+          </div>
+        `;
+
+      const pending = filtered.filter(t => !t.done);
+      const completed = filtered.filter(t => t.done);
+      const blocks = ['Morning', 'Afternoon', 'Evening'];
+      const blockIcons = { Morning: 'sunrise', Afternoon: 'sun', Evening: 'moon' };
+      let html = '';
+      blocks.forEach(block => {
+        const items = pending.filter(t => (t.block || 'Morning') === block);
+        if (!items.length) return;
+        html += `<div class="space-y-2">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 flex items-center gap-1.5 pt-1">
+            <i data-lucide="${blockIcons[block]}" class="w-3.5 h-3.5"></i> ${block} (${items.length})
+          </div>`;
+        html += items.map(renderTaskCard).join('');
+        html += '</div>';
+      });
+      if (completed.length) {
+        html += `<div class="space-y-2 pt-2 border-t border-white/5">
+          <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-400/80 flex items-center gap-1.5 pt-1">
+            <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Completed (${completed.length})
+          </div>`;
+        html += completed.map(renderTaskCard).join('');
+        html += '</div>';
+      }
+      list.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    window.toggleTaskDone = function(id) {
+      const d = ensureDay(ws().selectedDay);
+      if (d.locked) return;
+      const t = d.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      if (!t.done) { t.verified = false; t.proof = ''; t.verifiedAt = ''; }
+      persistState();
+      renderCheckpoints();
+      if (t.done) openVerifyModal(id);
+    };
+
+    window.deleteTask = function(id) {
+      const d = ensureDay(ws().selectedDay);
+      if (d.locked) return;
+      const idx = d.tasks.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const removed = d.tasks.splice(idx, 1)[0];
+      persistState(); renderCheckpoints();
+      showToast('Checkpoint deleted', 'info', () => {
+        d.tasks.splice(idx, 0, removed);
+        persistState(); renderCheckpoints();
+      });
+    };
+
+    window.openEditTask = function(id) {
+      const d = ensureDay(ws().selectedDay);
+      const t = d.tasks.find(x => x.id === id);
+      if (!t) return;
+      editingTaskId = id;
+      document.getElementById('editTaskTitle').value = t.title;
+      document.getElementById('editTaskCategory').value = t.category;
+      document.getElementById('editTaskBlock').value = t.block || 'Morning';
+      document.getElementById('editTaskPriority').value = t.priority || 'Normal';
+      document.getElementById('editTaskModal').classList.remove('hidden');
+      document.getElementById('editTaskModal').classList.add('flex');
+    };
+
+    function closeEditTask() {
+      editingTaskId = null;
+      document.getElementById('editTaskModal').classList.add('hidden');
+      document.getElementById('editTaskModal').classList.remove('flex');
+    }
+
+    window.openVerifyModal = function(id) {
+      const d = ensureDay(ws().selectedDay);
+      const t = d.tasks.find(x => x.id === id);
+      if (!t) return;
+      verifyingTaskId = id;
+      document.getElementById('verifyTaskLabel').textContent = t.title;
+      document.getElementById('verifyNoteInput').value = t.proof || '';
+      document.getElementById('verifyConfirmCheck').checked = true;
+      document.getElementById('verifyModal').classList.remove('hidden');
+      document.getElementById('verifyModal').classList.add('flex');
+    };
+
+    function closeVerifyModal() {
+      verifyingTaskId = null;
+      document.getElementById('verifyModal').classList.add('hidden');
+      document.getElementById('verifyModal').classList.remove('flex');
+    }
+
+    /* ============ ANALYTICS, BADGES & MILESTONES ============ */
+    function renderAnalytics() {
+      const w = ws();
+      const st = computeStats();
+
+      // Consistency Chart (7D or 30D)
+      const end = Math.max(analyticsRange, w.activeDay);
+      const start = Math.max(1, end - analyticsRange + 1);
+      const chart = document.getElementById('weeklyChart');
+      const bars = [];
+      for (let i = start; i <= end; i++) {
+        const d = w.days[i];
+        let pct = 0, color = 'bg-slate-700/55';
+        if (d && d.tasks.length) {
+          const v = d.tasks.filter(t => t.done && t.verified).length;
+          pct = Math.round((v / d.tasks.length) * 100);
+          color = pct === 100 ? 'bg-emerald-500' : (d.locked ? 'bg-rose-500' : 'bg-amber-400');
+        } else if (d && d.locked) {
+          pct = d.result === 'green' ? 100 : 12;
+          color = d.result === 'green' ? 'bg-emerald-500' : 'bg-rose-500';
+        }
+        const compact = analyticsRange > 10;
+        bars.push(`
+          <div class="flex-1 min-w-[${compact ? '8px' : '24px'}] flex flex-col items-center gap-1 h-full justify-end" title="Day ${i} (${getDateForDay(i)}): ${pct}%">
+            ${compact ? '' : `<span class="text-[10px] font-mono text-slate-400">${pct}%</span>`}
+            <div class="w-full max-w-[34px] rounded-t-md ${color} transition-all" style="height:${Math.max(4, pct)}%"></div>
+            <span class="text-[9px] font-mono text-slate-500">${compact && i % 5 !== 0 && i !== start && i !== end ? '' : 'D' + i}</span>
+          </div>
+        `);
+      }
+      chart.innerHTML = bars.join('');
+
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        const active = Number(btn.dataset.range) === analyticsRange;
+        btn.className = `range-btn px-2.5 py-1 rounded-md ${active ? 'bg-white/15 text-white' : 'text-slate-400 hover:text-white'}`;
+      });
+
+      // Category Breakdown
+      const catEl = document.getElementById('categoryChart');
+      const catEntries = Object.entries(st.catStats);
+      if (!catEntries.length) {
+        catEl.innerHTML = '<div class="text-xs text-slate-500 py-8 text-center">Complete checkpoints to see category integrity stats.</div>';
+      } else {
+        catEl.innerHTML = catEntries.sort((a, b) => b[1].total - a[1].total).map(([cat, val]) => {
+          const pct = Math.round((val.verified / val.total) * 100);
+          return `<div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-200 font-medium">${escapeHtml(cat)}</span>
+              <span class="font-mono text-slate-400">${val.verified}/${val.total} · <strong class="text-emerald-400">${pct}%</strong></span>
+            </div>
+            <div class="h-2 rounded-full bg-black/40 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      // Monthly Green Rate
+      let acc = 1;
+      const mBars = MONTH_NAMES.map((m, idx) => {
+        let g = 0, locked = 0;
+        for (let d = 0; d < MONTH_DAYS[idx]; d++) {
+          const entry = w.days[acc + d];
+          if (entry && entry.locked) {
+            locked++;
+            if (entry.result === 'green') g++;
+          }
+        }
+        acc += MONTH_DAYS[idx];
+        const pct = locked ? Math.round((g / locked) * 100) : 0;
+        return `<div class="flex flex-col items-center justify-end h-full gap-1" title="${m}: ${g}/${locked} green (${pct}%)">
+          <span class="text-[9px] font-mono text-slate-400">${locked ? pct + '%' : '—'}</span>
+          <div class="w-full rounded-t-md ${locked ? (pct >= 80 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-400' : 'bg-rose-500') : 'bg-white/5'}" style="height:${locked ? Math.max(8, pct) : 6}%"></div>
+          <span class="text-[9px] font-mono text-slate-500">${m}</span>
+        </div>`;
+      });
+      document.getElementById('monthlyChart').innerHTML = mBars.join('');
+
+      // Badges
+      const proofsCount = Object.values(w.days).reduce((sum, d) => sum + (d.tasks || []).filter(t => t.proof && t.proof.trim()).length, 0);
+      const badgeDefs = [
+        { name: 'First Spark', desc: '1 verified green day', unlocked: st.green >= 1, icon: 'sparkles' },
+        { name: '7-Day Flame', desc: '7-day green streak', unlocked: st.bestStreak >= 7, icon: 'flame' },
+        { name: 'Proof Keeper', desc: '10 tasks with proof note', unlocked: proofsCount >= 10, icon: 'file-check' },
+        { name: 'Ironclad 30', desc: '30-day green streak', unlocked: st.bestStreak >= 30, icon: 'shield' },
+        { name: 'Centurion', desc: '100 total green days', unlocked: st.green >= 100, icon: 'award' },
+        { name: 'High Integrity', desc: '90%+ score (10+ days)', unlocked: st.totalLocked >= 10 && st.integrity >= 90, icon: 'crown' },
+        { name: 'Halfway Hero', desc: '183 days locked', unlocked: st.totalLocked >= 183, icon: 'compass' },
+        { name: '2027 Finisher', desc: 'Complete all 365 days', unlocked: st.totalLocked >= 365, icon: 'trophy' }
+      ];
+      document.getElementById('badgesGrid').innerHTML = badgeDefs.map(b => `
+        <div class="glass-card rounded-xl p-3 flex items-center gap-2.5 ${b.unlocked ? 'border-emerald-500/35 bg-emerald-500/5' : 'opacity-45 grayscale'}">
+          <div class="w-8 h-8 rounded-lg ${b.unlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/5 text-slate-400'} flex items-center justify-center shrink-0">
+            <i data-lucide="${b.icon}" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white truncate">${b.name}</div>
+            <div class="text-[10px] text-slate-400 truncate">${b.desc}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // Milestones (auto-compute 30-day and 100-day milestones; read-only for user)
+      const qFilter = document.getElementById('msFilterQuarter').value;
+      const msList = document.getElementById('milestoneList');
+      const m1Target = w.milestones.find(x => x.id === 'm1');
+      if (m1Target) {
+        m1Target.progress = Math.min(100, Math.round((stats.green / 30) * 100));
+        m1Target.done = stats.green >= 30;
+        m1Target.auto = true;
+      }
+      const m2Target = w.milestones.find(x => x.id === 'm2');
+      if (m2Target) {
+        m2Target.progress = Math.min(100, Math.round((stats.bestStreak / 100) * 100));
+        m2Target.done = stats.bestStreak >= 100;
+        m2Target.auto = true;
+      }
+      const filteredMs = w.milestones.filter(m => qFilter === 'All' || m.quarter === qFilter);
+      if (!filteredMs.length) {
+        msList.innerHTML = '<div class="text-xs text-slate-500 py-6 text-center">No milestones for this filter.</div>';
+      } else {
+        msList.innerHTML = filteredMs.map(m => {
+          const isAuto = m.auto || m.id === 'm1' || m.id === 'm2';
+          const pct = m.done ? 100 : (m.progress || 0);
+          return `
+          <div class="glass-card rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                ${isAuto
+                  ? `<div class="w-4 h-4 rounded border flex items-center justify-center shrink-0 ${m.done ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-white/25'}" title="Automated milestone">
+                      ${m.done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                    </div>`
+                  : `<button onclick="toggleMilestone('${m.id}')" class="w-4 h-4 rounded border flex items-center justify-center shrink-0 ${m.done ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-white/25'}">
+                      ${m.done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                    </button>`
+                }
+                <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-mono shrink-0">${m.quarter}</span>
+                ${isAuto ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[9px] font-mono shrink-0">AUTO</span>' : ''}
+                <span class="text-xs truncate ${m.done ? 'line-through text-slate-500' : 'text-slate-200'}">${escapeHtml(m.title)}</span>
+              </div>
+              ${isAuto ? '' : `<button onclick="deleteMilestone('${m.id}')" class="text-slate-500 hover:text-rose-400 shrink-0 no-print"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>`}
+            </div>
+            <div class="flex items-center gap-2">
+              ${isAuto
+                ? `<div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-emerald-500 transition-all" style="width:${pct}%"></div></div>`
+                : `<input type="range" min="0" max="100" step="5" value="${pct}" onchange="updateMilestoneProgress('${m.id}', this.value)" class="flex-1 accent-emerald-500 h-1.5" />`
+              }
+              <span class="text-[10px] font-mono text-slate-400 w-8 text-right">${pct}%</span>
+            </div>
+          </div>
+        `;
+        }).join('');
+      }
+      lucide.createIcons();
+    }
+
+    window.toggleMilestone = function(id) {
+      const m = ws().milestones.find(x => x.id === id);
+      if (!m || m.auto || m.id === 'm1' || m.id === 'm2') return;
+      m.done = !m.done; m.progress = m.done ? 100 : Math.min(m.progress || 0, 90);
+      persistState(); renderAnalytics();
+    };
+    window.updateMilestoneProgress = function(id, val) {
+      const m = ws().milestones.find(x => x.id === id);
+      if (!m || m.auto || m.id === 'm1' || m.id === 'm2') return;
+      m.progress = Number(val);
+      m.done = m.progress >= 100;
+      persistState(); renderAnalytics();
+    };
+    window.deleteMilestone = function(id) {
+      const w = ws();
+      const idx = w.milestones.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      if (w.milestones[idx].auto || id === 'm1' || id === 'm2') return;
+      const removed = w.milestones.splice(idx, 1)[0];
+      persistState(); renderAnalytics();
+      showToast('Milestone deleted', 'info', () => {
+        w.milestones.splice(idx, 0, removed);
+        persistState(); renderAnalytics();
+      });
+    };
+
+    /* ============ TABS ============ */
+    function toggleSidebar(open) {
+      const sideNav = document.getElementById('sideNav');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!sideNav || !backdrop) return;
+      sideNav.classList.toggle('-translate-x-full', !open);
+      backdrop.classList.toggle('hidden', !open);
+    }
+
+    function switchTab(tab) {
+      ['canvas', 'checkpoints', 'habits', 'analytics'].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tab);
+      });
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'canvas') renderCanvas();
+      if (tab === 'checkpoints') renderCheckpoints();
+      if (tab === 'habits') renderHabits();
+      if (tab === 'analytics') renderAnalytics();
+      lucide.createIcons();
+    }
+
+    /* ============ ONBOARDING WIZARD ============ */
+    function openOnboarding() {
+      obStep = 1;
+      const w = ws();
+      document.getElementById('obOwner').value = w.settings.owner || currentUser?.name || '';
+      document.getElementById('obBrand').value = w.settings.brand || 'AURELIA 2027';
+      document.getElementById('obGoal').value = w.settings.goal || '';
+      document.getElementById('obHabitPresets').innerHTML = HABIT_PRESETS.map((h, i) => `
+        <label class="glass-card rounded-xl p-3 flex items-start gap-2.5 cursor-pointer">
+          <input type="checkbox" class="ob-habit-check accent-emerald-500 mt-0.5" data-idx="${i}" ${i < 3 ? 'checked' : ''} />
+          <div>
+            <div class="text-xs font-medium text-white">${escapeHtml(h.title)}</div>
+            <div class="text-[10px] font-mono text-slate-400">${h.category} · ${h.block}</div>
+          </div>
+        </label>
+      `).join('');
+      renderOnboardingStep();
+      document.getElementById('onboardingModal').classList.remove('hidden');
+      document.getElementById('onboardingModal').classList.add('flex');
+    }
+
+    function renderOnboardingStep() {
+      document.getElementById('obStepNum').textContent = obStep;
+      const titles = ['Personalize Your 2027 Tracker', 'Pick Your Starter Daily Habits', 'Choose Your Canvas & Sync'];
+      document.getElementById('obStepTitle').textContent = titles[obStep - 1];
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`obStep${n}`).classList.toggle('hidden', n !== obStep);
+        document.getElementById(`obDot${n}`).className = `w-6 h-1.5 rounded-full ${n <= obStep ? 'bg-emerald-400' : 'bg-white/15'}`;
+      });
+      document.getElementById('obBackBtn').classList.toggle('invisible', obStep === 1);
+      document.getElementById('obNextBtn').textContent = obStep === 3 ? 'Launch My 2027 Tracker →' : 'Continue →';
+    }
+
+    document.querySelectorAll('.ob-theme-btn').forEach(btn => btn.addEventListener('click', () => {
+      obTheme = btn.dataset.obtheme;
+      document.body.setAttribute('data-theme', obTheme);
+      document.querySelectorAll('.ob-theme-btn').forEach(b => {
+        const active = b.dataset.obtheme === obTheme;
+        b.className = `ob-theme-btn p-2.5 rounded-xl border text-xs font-medium ${active ? 'border-emerald-400 bg-emerald-500/15 text-white' : 'border-white/10 bg-black/30 text-slate-300'}`;
+      });
+    }));
+
+    document.querySelectorAll('.ob-layout-btn').forEach(btn => btn.addEventListener('click', () => {
+      obLayout = btn.dataset.oblayout;
+      document.querySelectorAll('.ob-layout-btn').forEach(b => {
+        const active = b.dataset.oblayout === obLayout;
+        b.className = `ob-layout-btn p-3 rounded-xl border text-left ${active ? 'border-emerald-400 bg-emerald-500/15' : 'border-white/10 bg-black/30'}`;
+      });
+    }));
+
+    document.getElementById('obBackBtn').addEventListener('click', () => {
+      if (obStep > 1) { obStep--; renderOnboardingStep(); }
+    });
+
+    document.getElementById('obNextBtn').addEventListener('click', () => {
+      if (obStep < 3) { obStep++; renderOnboardingStep(); return; }
+      const w = ws();
+      w.settings.owner = document.getElementById('obOwner').value.trim() || currentUser.name;
+      w.settings.brand = document.getElementById('obBrand').value.trim() || 'AURELIA 2027';
+      w.settings.goal = document.getElementById('obGoal').value.trim();
+      w.settings.theme = obTheme;
+      w.settings.layout = obLayout;
+      w.settings.autoDate = document.getElementById('obAutoDate').checked;
+
+      // Save chosen habits
+      document.querySelectorAll('.ob-habit-check:checked').forEach(chk => {
+        const preset = HABIT_PRESETS[Number(chk.dataset.idx)];
+        if (preset) {
+          w.habits.push({ id: 'h_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), ...preset, active: true });
+        }
+      });
+
+      rootState.onboardingDone = true;
+      seedHabitsIntoDay(w.activeDay, true);
+      persistState(true);
+      document.getElementById('onboardingModal').classList.add('hidden');
+      document.getElementById('onboardingModal').classList.remove('flex');
+      applyTheme();
+      renderAll();
+      showToast('Welcome to AURELIA 2027! Your workspace is ready.');
+    });
+
+    /* ============ SETTINGS & DEVICE MANAGEMENT ============ */
+    function renderSettingsModalContent() {
+      const w = ws();
+      document.getElementById('setBrandInput').value = w.settings.brand;
+      document.getElementById('setOwnerInput').value = w.settings.owner;
+      document.getElementById('setGoalInput').value = w.settings.goal;
+      document.getElementById('setThemeInput').value = w.settings.theme || 'emerald';
+      document.getElementById('setAutoDateInput').checked = w.settings.autoDate !== false;
+      document.getElementById('setSandboxInput').checked = Boolean(w.settings.showSandbox);
+
+      // Workspaces list
+      document.getElementById('workspaceList').innerHTML = rootState.workspaces.map(x => `
+        <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+          <span class="text-white font-medium">${escapeHtml(x.name)} ${x.id === w.id ? '<span class="text-[10px] text-emerald-400 font-mono ml-1">(active)</span>' : ''}</span>
+          <div class="flex gap-2">
+            ${x.id !== w.id ? `<button onclick="switchWorkspace('${x.id}')" class="text-indigo-300 hover:underline">Switch</button>` : ''}
+            ${rootState.workspaces.length > 1 ? `<button onclick="deleteWorkspace('${x.id}')" class="text-rose-400 hover:underline">Delete</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      // License & Devices
+      if (currentUser) {
+        const lic = currentUser.license;
+        document.getElementById('licenseDetailsBox').innerHTML = `
+          <div class="flex justify-between"><span class="text-slate-400">Account</span><span class="text-white">${escapeHtml(currentUser.email)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">License Key</span><span class="font-mono text-emerald-300">${escapeHtml(lic.codeMasked)}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Plan / Expiry</span><span class="uppercase font-mono text-indigo-300">${escapeHtml(lic.plan)} · ${lic.expiresAt ? new Date(lic.expiresAt).toLocaleDateString() : 'Never'}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Authorized Devices</span><span class="font-mono text-white">${lic.devicesUsed} / ${lic.maxDevices}</span></div>
+        `;
+        document.getElementById('boundDevicesList').innerHTML = (lic.devices || []).map(d => `
+          <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between text-[11px]">
+            <div>
+              <div class="text-slate-200">${escapeHtml(d.label)} ${d.isCurrent ? '<span class="text-emerald-400 font-mono">(this device)</span>' : ''}</div>
+              <div class="text-slate-500 font-mono text-[10px]">Last seen: ${new Date(d.lastSeenAt).toLocaleString()}</div>
+            </div>
+            <button onclick="releaseDevice('${escapeHtml(d.id)}', ${d.isCurrent})" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500/25">Release</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    window.switchWorkspace = function(id) {
+      rootState.activeWorkspaceId = id;
+      persistState();
+      applyTheme();
+      renderAll();
+      renderSettingsModalContent();
+      showToast(`Switched workspace to ${ws().name}`);
+    };
+
+    window.deleteWorkspace = function(id) {
+      if (rootState.workspaces.length <= 1) return;
+      if (!confirm('Delete this workspace and all its checkpoints?')) return;
+      rootState.workspaces = rootState.workspaces.filter(x => x.id !== id);
+      if (rootState.activeWorkspaceId === id) rootState.activeWorkspaceId = rootState.workspaces[0].id;
+      persistState(); renderAll(); renderSettingsModalContent();
+    };
+
+    window.releaseDevice = async function(deviceIdPrefix, isCurrent) {
+      if (!confirm(isCurrent ? 'Release this device slot and sign out? You can sign back in anytime if slots are available.' : 'Release this remote device slot?')) return;
+      try {
+        await apiFetch('/api/devices/release', { method: 'POST', body: JSON.stringify({ deviceIdPrefix }) });
+        if (isCurrent) {
+          document.getElementById('settingsModal').classList.add('hidden');
+          handleLicenseLockout('This device has been released.');
+        } else {
+          const me = await apiFetch('/api/auth/me');
+          currentUser = me.user;
+          saveLocalCache();
+          renderSettingsModalContent();
+          renderHeaderAndKPIs();
+          showToast('Device slot released.');
+        }
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    };
+
+    /* ============ EVENT LISTENERS ============ */
+    // Auth Tabs
+    document.getElementById('authTabActivate').addEventListener('click', () => {
+      document.getElementById('activateForm').classList.remove('hidden');
+      document.getElementById('loginForm').classList.add('hidden');
+      document.getElementById('authTabActivate').className = 'py-2 rounded-lg text-xs font-semibold bg-white/15 text-white transition';
+      document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+    });
+    document.getElementById('authTabLogin').addEventListener('click', () => {
+      document.getElementById('loginForm').classList.remove('hidden');
+      document.getElementById('activateForm').classList.add('hidden');
+      document.getElementById('authTabLogin').className = 'py-2 rounded-lg text-xs font-semibold bg-white/15 text-white transition';
+      document.getElementById('authTabActivate').className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+    });
+
+    // Activate Form Submit
+    document.getElementById('activateForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('actError');
+      errEl.classList.add('hidden');
+      if (isFileProtocol) {
+        errEl.textContent = 'Cannot verify license over file://. Open via your hosted server URL or http://localhost:3000.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const btn = document.getElementById('actSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+      try {
+        const res = await apiFetch('/api/license/activate', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: document.getElementById('actName').value.trim(),
+            email: document.getElementById('actEmail').value.trim(),
+            licenseKey: document.getElementById('actKey').value.trim(),
+            password: document.getElementById('actPassword').value,
+            deviceId: getDeviceId(),
+            deviceLabel: getDeviceLabel()
+          })
+        });
+        enterApp(res.user, res.state);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="key-round" class="w-4 h-4"></i> Verify License & Activate';
+        lucide.createIcons();
+      }
+    });
+
+    // Login Form Submit
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
+      if (isFileProtocol) {
+        errEl.textContent = 'Cannot sign in over file://. Open via your hosted server URL or http://localhost:3000.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const btn = document.getElementById('loginSubmitBtn');
+      btn.disabled = true;
+      try {
+        const res = await apiFetch('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('loginEmail').value.trim(),
+            password: document.getElementById('loginPassword').value,
+            deviceId: getDeviceId(),
+            deviceLabel: getDeviceLabel()
+          })
+        });
+        enterApp(res.user, res.state);
+        showToast('Signed in and synced!');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Sign Out
+    document.getElementById('signOutBtn').addEventListener('click', async () => {
+      if (!confirm('Sign out of AURELIA 2027 on this browser? Your cloud data remains safely stored.')) return;
+      try { await apiFetch('/api/auth/logout', { method: 'POST' }); } catch {}
+      handleLicenseLockout('Signed out safely.');
+    });
+
+    // PWA Install prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('installPwaBtn').classList.remove('hidden');
+    });
+    document.getElementById('installPwaBtn').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('installPwaBtn').classList.add('hidden');
+    });
+
+    // Nav & Layout & Dot Filters
+    document.querySelectorAll('.nav-pill').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.getElementById('workspaceSelect').addEventListener('change', (e) => switchWorkspace(e.target.value));
+
+    document.querySelectorAll('.layout-btn').forEach(btn => btn.addEventListener('click', () => {
+      ws().settings.layout = btn.dataset.layout;
+      persistState();
+      renderCanvas();
+    }));
+
+    document.querySelectorAll('.dot-filter-btn').forEach(btn => btn.addEventListener('click', () => {
+      dotFilter = btn.dataset.dotfilter;
+      document.querySelectorAll('.dot-filter-btn').forEach(b => {
+        const active = b.dataset.dotfilter === dotFilter;
+        b.className = `dot-filter-btn px-2.5 py-1 rounded-full text-[11px] font-medium border ${active ? 'bg-white/15 text-white border-white/25' : 'text-slate-400 border-white/5 hover:border-white/20'}`;
+      });
+      renderCanvas();
+    }));
+
+    // Sandbox Simulator
+    document.getElementById('demoGreenBtn').addEventListener('click', () => {
+      const w = ws();
+      const d = ensureDay(w.activeDay);
+      d.locked = true; d.result = 'green';
+      if (w.activeDay < DAYS_IN_YEAR) w.activeDay++;
+      persistState(); renderHeaderAndKPIs(); renderCanvas();
+    });
+    document.getElementById('demoRedBtn').addEventListener('click', () => {
+      const w = ws();
+      const d = ensureDay(w.activeDay);
+      d.locked = true; d.result = 'red';
+      if (w.activeDay < DAYS_IN_YEAR) w.activeDay++;
+      persistState(); renderHeaderAndKPIs(); renderCanvas();
+    });
+
+    // Day Navigation
+    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+      ws().selectedDay = ws().activeDay;
+      switchTab('checkpoints');
+    });
+    document.getElementById('goActiveDayBtn').addEventListener('click', () => {
+      ws().selectedDay = ws().activeDay;
+      renderCheckpoints();
+    });
+    document.getElementById('prevDayBtn').addEventListener('click', () => {
+      const w = ws();
+      if (w.selectedDay > 1) { w.selectedDay--; renderCheckpoints(); }
+    });
+    document.getElementById('nextDayBtn').addEventListener('click', () => {
+      const w = ws();
+      if (w.selectedDay < DAYS_IN_YEAR) { w.selectedDay++; renderCheckpoints(); }
+    });
+    document.getElementById('datePickerInput').addEventListener('change', (e) => {
+      if (!e.target.value) return;
+      ws().selectedDay = dayFromIso(e.target.value);
+      renderCheckpoints();
+    });
+
+    document.getElementById('applyHabitsBtn').addEventListener('click', () => {
+      seedHabitsIntoDay(ws().selectedDay);
+      renderCheckpoints();
+    });
+    document.getElementById('seedActiveDayBtn').addEventListener('click', () => {
+      seedHabitsIntoDay(ws().selectedDay);
+      switchTab('checkpoints');
+    });
+
+    // Add Task
+    document.getElementById('addTaskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const w = ws();
+      const d = ensureDay(w.selectedDay);
+      if (d.locked) return showToast('Unlock this day first to add tasks.', 'warn');
+      const titleEl = document.getElementById('taskTitleInput');
+      const title = titleEl.value.trim();
+      if (!title) return;
+      const category = document.getElementById('taskCategoryInput').value;
+      const block = document.getElementById('taskBlockInput').value;
+      const priority = document.getElementById('taskPriorityInput').value;
+      let habitId = null;
+
+      if (document.getElementById('taskRepeatInput').checked) {
+        habitId = 'h_' + Date.now();
+        w.habits.push({ id: habitId, title, category, block, priority, active: true });
+        document.getElementById('taskRepeatInput').checked = false;
+        showToast('Saved as Recurring Daily Habit too!');
+      }
+
+      d.tasks.push({
+        id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        habitId, title, category, block, priority,
+        done: false, verified: false, proof: '', verifiedAt: ''
+      });
+      titleEl.value = '';
+      persistState(); renderCheckpoints();
+    });
+
+    // Add Habit
+    document.getElementById('addHabitForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const titleEl = document.getElementById('habitTitleInput');
+      const title = titleEl.value.trim();
+      if (!title) return;
+      const w = ws();
+      w.habits.push({
+        id: 'h_' + Date.now(),
+        title,
+        category: document.getElementById('habitCategoryInput').value,
+        block: document.getElementById('habitBlockInput').value,
+        priority: document.getElementById('habitPriorityInput').value,
+        active: true
+      });
+      titleEl.value = '';
+      // Also auto-sync into the currently selected day so it shows in Checkpoints right away
+      seedHabitsIntoDay(w.selectedDay, true);
+      persistState(); renderHabits(); renderCheckpoints();
+      showToast('Recurring habit added & synced to today!');
+    });
+
+    // Task Filters & Search & Journal
+    document.querySelectorAll('.filter-pill').forEach(btn => btn.addEventListener('click', () => {
+      ws().filter = btn.dataset.filter;
+      document.querySelectorAll('.filter-pill').forEach(p => {
+        const active = p.dataset.filter === ws().filter;
+        p.className = `filter-pill px-3 py-1 rounded-full text-xs font-medium border ${active ? 'bg-white/15 text-white border-white/20' : 'text-slate-400 border-white/5 hover:border-white/15'}`;
+      });
+      renderCheckpoints();
+    }));
+    document.getElementById('taskSearchInput').addEventListener('input', renderCheckpoints);
+    document.getElementById('focusModeToggle').addEventListener('change', (e) => {
+      ws().focusOnly = e.target.checked;
+      renderCheckpoints();
+    });
+    const dayJournalInputEl = document.getElementById('dayJournalInput');
+    if (dayJournalInputEl) dayJournalInputEl.addEventListener('input', (e) => {
+      ensureDay(ws().selectedDay).journal = e.target.value;
+      const hint = document.getElementById('journalSavedHint');
+      if (hint) hint.textContent = 'Saving...';
+      persistState();
+      setTimeout(() => { const h = document.getElementById('journalSavedHint'); if (h) h.textContent = 'Auto-saved'; }, 500);
+    });
+
+    // Lock / Unlock Day
+    document.getElementById('lockDayBtn').addEventListener('click', () => {
+      const w = ws();
+      const d = ensureDay(w.selectedDay);
+      const allVerified = d.tasks.length > 0 && d.tasks.every(t => t.done && t.verified);
+      if (!allVerified) {
+        const msg = d.tasks.length === 0
+          ? 'This day has no tasks. Lock Day ' + w.selectedDay + ' as MISSED (Red)?'
+          : 'Not all checkpoints are completed & verified. Lock Day ' + w.selectedDay + ' as MISSED (Red)?';
+        if (!confirm(msg)) return;
+      }
+      d.locked = true;
+      d.result = allVerified ? 'green' : 'red';
+      if (w.selectedDay === w.activeDay && w.activeDay < DAYS_IN_YEAR && !w.settings.autoDate) {
+        w.activeDay++;
+      } else if (w.selectedDay === w.activeDay && w.activeDay < DAYS_IN_YEAR && getDayOfYear2027().status === 'pre') {
+        // Keep activeDay on Day 1 during pre-2027 unless user advances manually
+      }
+      persistState(true);
+      renderHeaderAndKPIs(); renderCanvas(); renderCheckpoints();
+      showToast(allVerified ? `Day ${w.selectedDay} locked GREEN!` : `Day ${w.selectedDay} locked RED.`, allVerified ? 'success' : 'warn');
+    });
+
+    document.getElementById('unlockDayBtn').addEventListener('click', () => {
+      if (!confirm('Unlock this day to revise checkpoints? Its dot will return to open until you lock it again.')) return;
+      const d = ensureDay(ws().selectedDay);
+      d.locked = false;
+      d.result = null;
+      persistState(true);
+      renderHeaderAndKPIs(); renderCanvas(); renderCheckpoints();
+      showToast(`Day ${ws().selectedDay} unlocked for revision.`, 'info');
+    });
+
+    // Verify Modal
+    document.getElementById('closeVerifyModal').addEventListener('click', closeVerifyModal);
+    document.getElementById('cancelVerifyBtn').addEventListener('click', closeVerifyModal);
+    document.getElementById('confirmVerifyBtn').addEventListener('click', () => {
+      if (!document.getElementById('verifyConfirmCheck').checked) {
+        return showToast('Please check the integrity confirmation box.', 'warn');
+      }
+      const d = ensureDay(ws().selectedDay);
+      const t = d.tasks.find(x => x.id === verifyingTaskId);
+      if (t) {
+        t.verified = true;
+        t.proof = document.getElementById('verifyNoteInput').value.trim();
+        t.verifiedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+      persistState(); closeVerifyModal(); renderCheckpoints();
+      showToast('Checkpoint verified & timestamped!');
+    });
+
+    // Edit Task Modal
+    document.getElementById('closeEditTaskModal').addEventListener('click', closeEditTask);
+    document.getElementById('cancelEditTaskBtn').addEventListener('click', closeEditTask);
+    document.getElementById('saveEditTaskBtn').addEventListener('click', () => {
+      const d = ensureDay(ws().selectedDay);
+      const t = d.tasks.find(x => x.id === editingTaskId);
+      if (!t) return;
+      const title = document.getElementById('editTaskTitle').value.trim();
+      if (!title) return;
+      t.title = title;
+      t.category = document.getElementById('editTaskCategory').value;
+      t.block = document.getElementById('editTaskBlock').value;
+      t.priority = document.getElementById('editTaskPriority').value;
+      persistState(); closeEditTask(); renderCheckpoints();
+      showToast('Checkpoint updated.');
+    });
+
+    // Analytics & Milestones
+    document.querySelectorAll('.range-btn').forEach(btn => btn.addEventListener('click', () => {
+      analyticsRange = Number(btn.dataset.range);
+      renderAnalytics();
+    }));
+    document.getElementById('msFilterQuarter').addEventListener('change', renderAnalytics);
+    document.getElementById('milestoneForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('msTitle').value.trim();
+      if (!title) return;
+      ws().milestones.push({ id: 'm_' + Date.now(), quarter: document.getElementById('msQuarter').value, title, done: false, progress: 0 });
+      document.getElementById('msTitle').value = '';
+      persistState(); renderAnalytics();
+    });
+
+    // Settings Modal
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      renderSettingsModalContent();
+      document.getElementById('settingsModal').classList.remove('hidden');
+      document.getElementById('settingsModal').classList.add('flex');
+      lucide.createIcons();
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('settingsModal').classList.remove('flex');
+    });
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      const w = ws();
+      w.settings.brand = document.getElementById('setBrandInput').value.trim() || 'AURELIA 2027';
+      w.settings.owner = document.getElementById('setOwnerInput').value.trim() || 'Owner';
+      w.settings.goal = document.getElementById('setGoalInput').value.trim();
+      w.settings.theme = document.getElementById('setThemeInput').value;
+      w.settings.autoDate = document.getElementById('setAutoDateInput').checked;
+      w.settings.showSandbox = document.getElementById('setSandboxInput').checked;
+      applyTheme();
+      persistState(true);
+      renderAll();
+      document.getElementById('settingsModal').classList.add('hidden');
+      document.getElementById('settingsModal').classList.remove('flex');
+      showToast('Settings saved & synced!');
+    });
+
+    document.getElementById('addWorkspaceBtn').addEventListener('click', () => {
+      if (rootState.workspaces.length >= 3) return showToast('Max 3 workspaces per license.', 'warn');
+      const name = prompt('Name your new workspace (e.g., Work, Fitness, Side Hustle):');
+      if (!name || !name.trim()) return;
+      const newWs = createEmptyWorkspace(name.trim().slice(0, 30), ws().settings.owner);
+      newWs.settings.theme = ws().settings.theme;
+      rootState.workspaces.push(newWs);
+      rootState.activeWorkspaceId = newWs.id;
+      persistState(); renderAll(); renderSettingsModalContent();
+      showToast(`Created workspace "${newWs.name}"`);
+    });
+
+    // Export / Import / Print / Sync
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), licensedTo: currentUser?.email, data: rootState }, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, 'aurelia-2027-backup.json');
+    });
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const w = ws();
+      const rows = ['Workspace,Day,Date,Locked,Result,Task,Category,Block,Priority,Done,Verified,VerifiedAt,Proof'];
+      Object.entries(w.days).forEach(([day, d]) => {
+        (d.tasks || []).forEach(t => {
+          rows.push([`"${w.name.replace(/"/g,'""')}"`, day, `"${getDateForDay(Number(day))}"`, d.locked, d.result || '', `"${t.title.replace(/"/g,'""')}"`, t.category, t.block, t.priority, t.done, t.verified, `"${t.verifiedAt || ''}"`, `"${(t.proof || '').replace(/"/g,'""')}"`].join(','));
+        });
+      });
+      downloadBlob(new Blob([rows.join('\n')], { type: 'text/csv' }), `aurelia-2027-${w.name.toLowerCase().replace(/\W+/g, '-')}.csv`);
+    });
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const candidate = parsed.data && parsed.data.workspaces ? parsed.data : parsed;
+          if (candidate.workspaces && Array.isArray(candidate.workspaces)) {
+            rootState = candidate;
+            persistState(true); renderAll();
+            showToast('Full backup imported & synced!');
+          } else if (candidate.days) {
+            // Backwards-compatible v1 single-file backup import
+            Object.assign(ws(), { days: candidate.days, milestones: candidate.milestones || ws().milestones });
+            persistState(true); renderAll();
+            showToast('Imported legacy v1 backup into current workspace!');
+          } else {
+            throw new Error('Unrecognized format');
+          }
+        } catch {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+    document.getElementById('printReportBtn').addEventListener('click', () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+      setTimeout(() => window.print(), 200);
+    });
+    document.getElementById('forceSyncBtn').addEventListener('click', () => pushStateToCloud().then(() => showToast('Cloud sync complete!')));
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      if (!confirm(`Reset all data in workspace "${ws().name}"? This cannot be undone.`)) return;
+      const old = ws();
+      const idx = rootState.workspaces.findIndex(x => x.id === old.id);
+      rootState.workspaces[idx] = createEmptyWorkspace(old.name, old.settings.owner);
+      rootState.activeWorkspaceId = rootState.workspaces[idx].id;
+      persistState(true); renderAll(); renderSettingsModalContent();
+      showToast('Workspace reset.');
+    });
+
+    function downloadBlob(blob, name) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (!currentUser) return;
+      const tag = (e.target.tagName || '').toLowerCase();
+      if (e.key === 'Escape') {
+        closeVerifyModal();
+        closeEditTask();
+        document.getElementById('settingsModal').classList.add('hidden');
+        return;
+      }
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === '1') switchTab('canvas');
+      else if (e.key === '2') switchTab('checkpoints');
+      else if (e.key === '3') switchTab('habits');
+      else if (e.key === '4') switchTab('analytics');
+      else if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        switchTab('checkpoints');
+        setTimeout(() => document.getElementById('taskTitleInput').focus(), 40);
+      } else if (e.key === 'ArrowLeft' && !document.getElementById('tab-checkpoints').classList.contains('hidden')) {
+        const w = ws(); if (w.selectedDay > 1) { w.selectedDay--; renderCheckpoints(); }
+      } else if (e.key === 'ArrowRight' && !document.getElementById('tab-checkpoints').classList.contains('hidden')) {
+        const w = ws(); if (w.selectedDay < DAYS_IN_YEAR) { w.selectedDay++; renderCheckpoints(); }
+      }
+    });
+
+    // Boot
+    boot();
+  </script>
+</body>
+</html>

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURELIA 2027 — Seller Admin & License Console</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background: #07080B; color: #f1f5f9; font-family: 'Inter', sans-serif; min-height: 100vh; }
+    .aurora {
+      position: fixed; inset: 0; z-index: -1;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(16,185,129,0.12), transparent 40%),
+        radial-gradient(circle at 90% 15%, rgba(99,102,241,0.16), transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(244,63,94,0.08), transparent 45%),
+        #07080B;
+    }
+    .glass {
+      background: rgba(16, 18, 26, 0.7);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 12px 40px -12px rgba(0,0,0,0.65);
+    }
+    .glass-card {
+      background: rgba(22, 25, 36, 0.55);
+      border: 1px solid rgba(255,255,255,0.07);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="aurora"></div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl glass border border-emerald-500/30 text-xs font-medium text-emerald-200 shadow-2xl"></div>
+
+  <!-- Login Screen -->
+  <div id="loginView" class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass rounded-3xl max-w-md w-full p-7 space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-500 flex items-center justify-center">
+          <i data-lucide="key-round" class="w-5 h-5 text-slate-950 stroke-[2.5]"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-lg text-white">Seller License Console</h1>
+          <p class="text-xs text-slate-400">AURELIA 2027 Anti-Piracy & Buyer Management</p>
+        </div>
+      </div>
+      <form id="adminLoginForm" class="space-y-3.5">
+        <div>
+          <label class="block text-[11px] font-mono uppercase tracking-wider text-slate-400 mb-1.5">Admin Password</label>
+          <input id="adminPwInput" type="password" required placeholder="Enter admin password..."
+            class="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500/60" />
+        </div>
+        <div id="loginErr" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2"></div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-white text-slate-950 font-semibold text-sm hover:bg-slate-200 transition">Unlock Console</button>
+      </form>
+      <div class="text-[11px] text-slate-500 text-center">
+        <a href="/" class="hover:text-emerald-400 transition">← Back to AURELIA 2027 App</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard View -->
+  <div id="dashView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <header class="glass rounded-2xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-indigo-500 flex items-center justify-center">
+          <i data-lucide="shield-check" class="w-5 h-5 text-slate-950 stroke-[2.5]"></i>
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-lg text-white">AURELIA 2027 · Seller Console</h1>
+          <p class="text-xs text-slate-400">Generate license keys, lock devices, revoke leaked keys, export buyer CSV.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="/" class="px-3.5 py-2 rounded-xl text-xs font-medium glass-card text-slate-200 hover:text-white flex items-center gap-1.5">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open App
+        </a>
+        <button id="exportUnusedBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium glass-card text-emerald-300 hover:text-emerald-200 flex items-center gap-1.5">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Unused CSV
+        </button>
+        <button id="logoutBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium glass-card text-rose-300 hover:text-rose-200 flex items-center gap-1.5">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <div class="glass-card rounded-2xl p-4"><div class="text-[11px] font-mono text-slate-400 uppercase">Total Keys</div><div id="stTotal" class="font-display font-bold text-2xl text-white mt-1">0</div></div>
+      <div class="glass-card rounded-2xl p-4"><div class="text-[11px] font-mono text-slate-400 uppercase">Active Buyers</div><div id="stActive" class="font-display font-bold text-2xl text-emerald-400 mt-1">0</div></div>
+      <div class="glass-card rounded-2xl p-4"><div class="text-[11px] font-mono text-slate-400 uppercase">Unused Keys</div><div id="stUnused" class="font-display font-bold text-2xl text-amber-400 mt-1">0</div></div>
+      <div class="glass-card rounded-2xl p-4"><div class="text-[11px] font-mono text-slate-400 uppercase">Revoked</div><div id="stRevoked" class="font-display font-bold text-2xl text-rose-400 mt-1">0</div></div>
+      <div class="glass-card rounded-2xl p-4 col-span-2 lg:col-span-1"><div class="text-[11px] font-mono text-slate-400 uppercase">Users</div><div id="stUsers" class="font-display font-bold text-2xl text-indigo-300 mt-1">0</div></div>
+    </section>
+
+    <!-- Generate Keys Form -->
+    <section class="glass rounded-3xl p-5 sm:p-6">
+      <h2 class="font-display font-bold text-base text-white mb-4 flex items-center gap-2"><i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i> Generate New License Keys</h2>
+      <form id="genKeysForm" class="grid grid-cols-2 md:grid-cols-6 gap-2.5">
+        <div>
+          <label class="block text-[10px] font-mono text-slate-400 mb-1">Quantity</label>
+          <input id="gkCount" type="number" min="1" max="100" value="1" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono text-slate-400 mb-1">Plan</label>
+          <select id="gkPlan" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+            <option value="pro">Pro</option>
+            <option value="lifetime">Lifetime</option>
+            <option value="annual">Annual</option>
+            <option value="team">Team</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono text-slate-400 mb-1">Max Devices</label>
+          <input id="gkDevices" type="number" min="1" max="10" value="2" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono text-slate-400 mb-1">Expires (days, 0=never)</label>
+          <input id="gkExpires" type="number" min="0" value="0" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono text-slate-400 mb-1">Lock to Buyer Email (opt)</label>
+          <input id="gkEmail" type="email" placeholder="buyer@email.com" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-mono text-slate-400 mb-1">Note / Order ID</label>
+          <input id="gkNote" type="text" placeholder="Gumroad #1042" class="w-full bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500" />
+        </div>
+        <div class="col-span-2 md:col-span-6 flex items-center justify-between pt-1">
+          <span class="text-[11px] text-slate-500">Tip: Generate a batch of 25–50 keys and paste them into Gumroad, Razorpay, or Lemon Squeezy license fulfillment.</span>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Generate Keys
+          </button>
+        </div>
+      </form>
+      <div id="newlyCreatedBox" class="hidden mt-4 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold text-emerald-300">Newly Generated Keys</span>
+          <button id="copyNewKeysBtn" class="px-2.5 py-1 rounded-lg text-[11px] bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30">Copy All</button>
+        </div>
+        <pre id="newKeysList" class="font-mono text-xs text-white whitespace-pre-wrap select-all"></pre>
+      </div>
+    </section>
+
+    <!-- Keys Table + Audit Log -->
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+      <section class="glass rounded-3xl p-5 xl:col-span-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="font-display font-bold text-base text-white">License Keys</h2>
+          <div class="flex items-center gap-2">
+            <input id="searchKeysInput" type="text" placeholder="Search key, email, note..." class="bg-black/40 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-500" />
+            <select id="statusFilter" class="bg-black/40 border border-white/10 rounded-xl px-2.5 py-1.5 text-xs text-white">
+              <option value="all">All</option>
+              <option value="active">Active</option>
+              <option value="unused">Unused</option>
+              <option value="revoked">Revoked</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-white/10 text-[10px] font-mono uppercase text-slate-400">
+                <th class="py-2.5 pr-3">License Key</th>
+                <th class="py-2.5 px-2">Status</th>
+                <th class="py-2.5 px-2">Buyer</th>
+                <th class="py-2.5 px-2">Devices</th>
+                <th class="py-2.5 px-2">Plan</th>
+                <th class="py-2.5 pl-2 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="keysTbody" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="glass rounded-3xl p-5">
+        <h2 class="font-display font-bold text-base text-white mb-4 flex items-center gap-2"><i data-lucide="activity" class="w-4 h-4 text-indigo-400"></i> Security Audit Log</h2>
+        <div id="auditList" class="space-y-2 max-h-[520px] overflow-y-auto pr-1 text-[11px]"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let allLicenses = [];
+    let lastGenerated = [];
+
+    function showToast(msg, isErr = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = `fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl glass border text-xs font-medium shadow-2xl ${isErr ? 'border-rose-500/40 text-rose-200' : 'border-emerald-500/40 text-emerald-200'}`;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+        ...opts
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw Object.assign(new Error(data.error || 'Request failed'), { status: res.status });
+      return data;
+    }
+
+    async function loadOverview() {
+      try {
+        const data = await api('/api/admin/overview');
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('dashView').classList.remove('hidden');
+        document.getElementById('stTotal').textContent = data.stats.totalKeys;
+        document.getElementById('stActive').textContent = data.stats.activeLicenses;
+        document.getElementById('stUnused').textContent = data.stats.unusedKeys;
+        document.getElementById('stRevoked').textContent = data.stats.revokedKeys;
+        document.getElementById('stUsers').textContent = data.stats.totalUsers;
+        allLicenses = data.licenses;
+        renderKeys();
+        renderAudit(data.audit);
+        lucide.createIcons();
+      } catch (e) {
+        if (e.status === 401) {
+          document.getElementById('dashView').classList.add('hidden');
+          document.getElementById('loginView').classList.remove('hidden');
+        } else {
+          showToast(e.message, true);
+        }
+      }
+    }
+
+    function renderKeys() {
+      const q = document.getElementById('searchKeysInput').value.trim().toLowerCase();
+      const sf = document.getElementById('statusFilter').value;
+      const rows = allLicenses.filter(l => {
+        const status = l.revoked ? 'revoked' : (l.activatedAt ? 'active' : 'unused');
+        if (sf !== 'all' && status !== sf) return false;
+        if (!q) return true;
+        return [l.code, l.boundEmail, l.allowedEmail, l.note].some(x => (x || '').toLowerCase().includes(q));
+      });
+
+      const tbody = document.getElementById('keysTbody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-500">No license keys match your filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(l => {
+        const badge = l.revoked
+          ? '<span class="px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 text-[10px] font-mono">REVOKED</span>'
+          : (l.expired
+            ? '<span class="px-2 py-0.5 rounded-full bg-slate-500/20 text-slate-300 text-[10px] font-mono">EXPIRED</span>'
+            : (l.activatedAt
+              ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-mono">ACTIVE</span>'
+              : '<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 text-[10px] font-mono">UNUSED</span>'));
+
+        return `
+          <tr class="hover:bg-white/[0.02]">
+            <td class="py-3 pr-3 font-mono">
+              <div class="flex items-center gap-1.5">
+                <span class="text-white">${esc(l.code)}</span>
+                <button onclick="copyKey('${esc(l.code)}')" class="text-slate-500 hover:text-emerald-400" title="Copy"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+              </div>
+              ${l.note ? `<div class="text-[10px] text-slate-500 font-sans mt-0.5">${esc(l.note)}</div>` : ''}
+            </td>
+            <td class="py-3 px-2">${badge}</td>
+            <td class="py-3 px-2 text-slate-300">
+              ${esc(l.boundEmail || l.allowedEmail || '—')}
+              ${!l.boundEmail && l.allowedEmail ? '<span class="text-[9px] text-indigo-300 block">Reserved</span>' : ''}
+            </td>
+            <td class="py-3 px-2 font-mono text-slate-300">${l.devicesUsed}/${l.maxDevices}</td>
+            <td class="py-3 px-2 uppercase font-mono text-[10px] text-indigo-300">${esc(l.plan)}</td>
+            <td class="py-3 pl-2 text-right whitespace-nowrap space-x-1">
+              ${l.devicesUsed > 0 ? `<button onclick="resetDevices('${esc(l.code)}')" class="px-2 py-1 rounded-lg bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25 text-[10px]" title="Reset devices">Reset Dev</button>` : ''}
+              <button onclick="toggleRevoke('${esc(l.code)}', ${!l.revoked})" class="px-2 py-1 rounded-lg ${l.revoked ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'} text-[10px]">${l.revoked ? 'Restore' : 'Revoke'}</button>
+              ${!l.activatedAt ? `<button onclick="deleteKey('${esc(l.code)}')" class="px-2 py-1 rounded-lg bg-white/5 text-slate-400 hover:text-rose-400 text-[10px]">Del</button>` : ''}
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderAudit(items) {
+      const el = document.getElementById('auditList');
+      if (!items.length) { el.innerHTML = '<div class="text-slate-500">No events yet.</div>'; return; }
+      el.innerHTML = items.map(a => `
+        <div class="glass-card rounded-xl p-2.5">
+          <div class="flex items-center justify-between text-[10px] font-mono">
+            <span class="text-emerald-400">${esc(a.event)}</span>
+            <span class="text-slate-500">${new Date(a.at).toLocaleString()}</span>
+          </div>
+          <div class="text-slate-300 mt-0.5">${esc(a.detail)}</div>
+        </div>
+      `).join('');
+    }
+
+    window.copyKey = (code) => {
+      navigator.clipboard.writeText(code).then(() => showToast(`Copied ${code}`));
+    };
+
+    window.toggleRevoke = async (code, revoked) => {
+      if (!confirm(`${revoked ? 'Revoke' : 'Restore'} license ${code}?`)) return;
+      try {
+        await api(`/api/admin/keys/${encodeURIComponent(code)}/revoke`, { method: 'POST', body: JSON.stringify({ revoked }) });
+        showToast(`Key ${revoked ? 'revoked' : 'restored'}`);
+        loadOverview();
+      } catch (e) { showToast(e.message, true); }
+    };
+
+    window.resetDevices = async (code) => {
+      if (!confirm(`Reset all bound devices for ${code}? The buyer will be asked to sign in again.`)) return;
+      try {
+        await api(`/api/admin/keys/${encodeURIComponent(code)}/reset-devices`, { method: 'POST', body: '{}' });
+        showToast('Devices reset');
+        loadOverview();
+      } catch (e) { showToast(e.message, true); }
+    };
+
+    window.deleteKey = async (code) => {
+      if (!confirm(`Delete unused key ${code}?`)) return;
+      try {
+        await api(`/api/admin/keys/${encodeURIComponent(code)}`, { method: 'DELETE' });
+        showToast('Unused key deleted');
+        loadOverview();
+      } catch (e) { showToast(e.message, true); }
+    };
+
+    document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('loginErr');
+      errEl.classList.add('hidden');
+      try {
+        await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ password: document.getElementById('adminPwInput').value }) });
+        document.getElementById('adminPwInput').value = '';
+        loadOverview();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await api('/api/admin/logout', { method: 'POST' });
+      loadOverview();
+    });
+
+    document.getElementById('genKeysForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await api('/api/admin/keys', {
+          method: 'POST',
+          body: JSON.stringify({
+            count: Number(document.getElementById('gkCount').value),
+            plan: document.getElementById('gkPlan').value,
+            maxDevices: Number(document.getElementById('gkDevices').value),
+            expiresDays: Number(document.getElementById('gkExpires').value),
+            allowedEmail: document.getElementById('gkEmail').value.trim() || null,
+            note: document.getElementById('gkNote').value.trim()
+          })
+        });
+        lastGenerated = res.created.map(x => x.code);
+        document.getElementById('newKeysList').textContent = lastGenerated.join('\n');
+        document.getElementById('newlyCreatedBox').classList.remove('hidden');
+        showToast(`Generated ${lastGenerated.length} license key(s)`);
+        loadOverview();
+      } catch (err) { showToast(err.message, true); }
+    });
+
+    document.getElementById('copyNewKeysBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(lastGenerated.join('\n')).then(() => showToast('Copied all newly generated keys!'));
+    });
+
+    document.getElementById('exportUnusedBtn').addEventListener('click', () => {
+      const unused = allLicenses.filter(l => !l.activatedAt && !l.revoked && !l.expired);
+      if (!unused.length) return showToast('No unused keys to export', true);
+      const csv = ['LicenseKey,Plan,MaxDevices,ExpiresAt,Note', ...unused.map(l =>
+        [l.code, l.plan, l.maxDevices, l.expiresAt || 'never', `"${(l.note || '').replace(/"/g, '""')}"`].join(',')
+      )].join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'aurelia-2027-unused-keys.csv';
+      a.click();
+    });
+
+    document.getElementById('searchKeysInput').addEventListener('input', renderKeys);
+    document.getElementById('statusFilter').addEventListener('change', renderKeys);
+
+    loadOverview();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
